@@ -81,6 +81,12 @@ dependencies beyond Tcl/Tk and the `fossil` executable.
   Where they differ, branch on `package vsatisfies [package provide Tk] 9`
   (examples: images in table cells are Tk 9 only, Tk 8.6 shows emoji; the
   mouse side buttons are bound differently, see `tktaalik::sideButtons`).
+- **X11 is not the only Unix.**  A Tk built for Wayland says `wayland`
+  for `tk windowingsystem`: test for `win32` and `aqua`, not for `x11`.
+  There positions (`winfo rootx`, `%X`) count from each toplevel, and a
+  popup (`wm overrideredirect`) is drawn in the window it is transient
+  for, else in the main window: make it transient for the widget's
+  toplevel (as `icons::tipShow` does).
 - **ASCII-only sources.**  Write non-ASCII characters as \u escapes
   (\u00b7); Tcl 8.6 on Windows reads sources in the system code page.
   Characters beyond the BMP go through `tktsearch::emoji`.  Escapes are not
@@ -134,7 +140,9 @@ dependencies beyond Tcl/Tk and the `fossil` executable.
 ## Testing
 
 The tests are in `tests/`, one script per area, run under Xvfb with each
-Tk in `$WISH` (default `wish8.6 wish9.0`):
+Tk in `$WISH` (default `wish8.6 wish9.0`; for a Tk built for Wayland,
+`TKTAALIK_WAYLAND=1` runs each under a headless sway of its own,
+`tests/wl-run.sh`):
 
     tests/run.sh [-j N] [NAME...]
 
@@ -193,7 +201,9 @@ that hangs sooner.
   Define your own only for something else.
 - Never run Tk tests on the user's display: their mouse and keyboard
   disturb them, and synthetic input on a real (Xwayland) display can
-  trigger system prompts.  `run.sh` uses `xvfb-run`.
+  trigger system prompts.  `run.sh` uses `xvfb-run` (or `wl-run.sh`), with
+  the private D-Bus session inside it: services that a session starts get
+  its display, and must not get the user's.
 - Read real repositories only with read-only commands (`fossil sql
   --readonly`, `fossil cat`, `fossil diff`).  Anything that writes is
   tested on a scratch copy.

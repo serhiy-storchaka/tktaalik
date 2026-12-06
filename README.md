@@ -67,7 +67,8 @@ In the application, **F1** opens it at the part about what you are looking at.
 ## Development
 
 Plain Tcl/Tk, no build step.
-The tests run under Xvfb with Tk 8.6 and 9.0:
+The tests run under Xvfb with Tk 8.6 and 9.0
+(or under a headless sway, for a Tk built for Wayland):
 
 ```sh
 tests/run.sh                                   # the tests

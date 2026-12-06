@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the tests under Xvfb with each Tk in $WISH (default "wish8.6 wish9.0"),
-# several at a time:
+# Runs the tests under Xvfb with each Tk in $WISH (default "wish8.6 wish9.0",
+# names on PATH or paths), several at a time:
 #
 #   tests/run.sh [-j N] [NAME...]
 #
@@ -25,6 +25,11 @@
 # the slowest take some 30 on Linux, 80 on Windows), smaller to find a
 # test that hangs sooner.
 #
+# TKTAALIK_WAYLAND: if set (to 1), under Wayland instead, for a Tk built for
+# it: each test in a headless sway of its own (wl-run.sh), as
+#
+#   TKTAALIK_WAYLAND=1 WISH=~/src/tk-wayland/bin/wish9.2 tests/run.sh
+#
 # -j N: N tests at a time (default: the processors, at most 8; each test
 # that writes makes a scratch copy of the repository, kept only if the test
 # fails).  The results are printed in order when all are done.
@@ -36,20 +41,22 @@ cd "$(dirname "$0")"
 # WISH TEST DISPLAY.  Its output goes to $TKTAALIK_TMP/out/WISH-TEST.
 if [ "${1:-}" = --one ]; then
     w=$2; t=$3; display=$4
+    # (A Tk given by its path: named by the file.)
+    n=${w##*/}
     # (Each Tk its own directory: the tests of both run at the same time.)
-    export TKTAALIK_TMP=$TKTAALIK_TMP/$w
+    export TKTAALIK_TMP=$TKTAALIK_TMP/$n
     mkdir -p "$TKTAALIK_TMP"
     home=$TKTAALIK_TMP/home-$t
     rm -rf "$home"; mkdir -p "$home"
     unset TKTAALIK_SCRATCH
     scratch=""
-    log=$TKTAALIK_TMP/../out/$w-$t
+    log=$TKTAALIK_TMP/../out/$n-$t
     # The tests that write ("need scratch") get a scratch copy.
     if grep -q '^need scratch' "$t.tcl"; then
         opt=""; [ "$t" = stash-search ] && opt=--stashes
         scratch=$TKTAALIK_TMP/scratch-$t
         if ! sh scratch.sh "$scratch" $opt >/dev/null 2>&1; then
-            echo "$w $t: the scratch copy could not be made" > "$log.out"
+            echo "$n $t: the scratch copy could not be made" > "$log.out"
             echo 1 > "$log.rc"
             exit 0
         fi
@@ -57,14 +64,20 @@ if [ "${1:-}" = --one ]; then
         home=$scratch/home
     fi
     start=$(date +%s)
-    # (The tests are UTF-8: Tcl 8.6 on Windows would read them as cp1252.)
-    out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} $dbus xvfb-run -a -n "$display" "$w" -encoding utf-8 "$t.tcl" 2>&1)
+    # (The tests are UTF-8: Tcl 8.6 on Windows would read them as cp1252.
+    # The D-Bus session inside the display: what it starts must not get the
+    # user's.)
+    if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
+        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} sh wl-run.sh "$w" -encoding utf-8 "$t.tcl" 2>&1)
+    else
+        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} xvfb-run -a -n "$display" $dbus "$w" -encoding utf-8 "$t.tcl" 2>&1)
+    fi
     rc=$?
     echo $(( $(date +%s) - start )) > "$log.time"
     {
-        echo "$out" | grep -E '^(FAIL|==)' | awk -v p="$w" '{print p, $0}'
+        echo "$out" | grep -E '^(FAIL|==)' | awk -v p="$n" '{print p, $0}'
         if [ $rc -ne 0 ]; then
-            echo "$out" | grep -q '^==' || echo "$out" | tail -5 | awk -v p="$w $t:" '{print p, $0}'
+            echo "$out" | grep -q '^==' || echo "$out" | tail -5 | awk -v p="$n $t:" '{print p, $0}'
         fi
     } > "$log.out"
     echo $rc > "$log.rc"
@@ -97,7 +110,12 @@ if [ -z "${TKTAALIK_REPO:-}" ] || [ -z "${TKTAALIK_REPO2:-}" ] || [ -z "${TKTAAL
     stamp="$(cat make-repos.tcl data/*.conf | cksum) $(fossil version) $(date +%Y-%m)"
     if [ ! -f "$repos/tk.fossil" ] || [ "$(cat "$repos/stamp" 2>/dev/null)" != "$stamp" ]; then
         rm -f "$repos/stamp"
-        if ! xvfb-run -a "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"; then
+        if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
+            sh wl-run.sh "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"
+        else
+            xvfb-run -a "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"
+        fi
+        if [ $? -ne 0 ]; then
             echo "The test repositories could not be made (make-repos.tcl)"
             exit 1
         fi
@@ -114,13 +132,16 @@ if [ -z "$jobs" ]; then
     [ "$jobs" -gt 8 ] && jobs=8
 fi
 # The XTEST helper, for real mouse buttons (the tests that need it skip
-# those checks without it).
-if [ -z "${TKTAALIK_XBUTTON:-}" ] && command -v cc >/dev/null 2>&1 &&
+# those checks without it; on X11 only).
+if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
+    TKTAALIK_XBUTTON=""
+elif [ -z "${TKTAALIK_XBUTTON:-}" ] && command -v cc >/dev/null 2>&1 &&
         cc -o "$TKTAALIK_TMP/xbutton" xbutton.c -lX11 -lXtst 2>/dev/null; then
     TKTAALIK_XBUTTON=$TKTAALIK_TMP/xbutton
 fi
 export TKTAALIK_XBUTTON=${TKTAALIK_XBUTTON:-}
-# Tk 9.1 with accessibility needs a D-Bus session; a private one.
+# Tk 9.1 with accessibility needs a D-Bus session; a private one (under
+# Wayland wl-run.sh makes it).
 dbus=""
 command -v dbus-run-session >/dev/null 2>&1 && dbus="dbus-run-session --"
 export dbus
@@ -139,9 +160,9 @@ done | xargs -P "$jobs" -n 3 sh "$self" --one
 status=0
 for w in $WISH; do
     for t in $tests; do
-        log=$TKTAALIK_TMP/out/$w-$t
+        log=$TKTAALIK_TMP/out/${w##*/}-$t
         if [ ! -f "$log.rc" ]; then
-            echo "$w $t: did not run"; status=1; continue
+            echo "${w##*/} $t: did not run"; status=1; continue
         fi
         cat "$log.out"
         [ "$(cat "$log.rc")" -eq 0 ] || status=1

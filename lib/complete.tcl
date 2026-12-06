@@ -165,6 +165,8 @@ proc complete::Popup {e items from} {
         toplevel $w -borderwidth 1 -relief solid -background gray50
         wm withdraw $w
         wm overrideredirect $w 1
+        # (As a tooltip: see icons::tipShow.)
+        wm transient $w [winfo toplevel $e]
         # A list of one column, an icon before the text (no expander).
         ttk::style layout Complete.Treeview.Item {
             Treeitem.padding -sticky nswe -children {

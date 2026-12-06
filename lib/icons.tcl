@@ -98,6 +98,9 @@ proc icons::tipShow {w text {X ""} {Y ""} {image ""}} {
     destroy $t
     toplevel $t -background gray30 -borderwidth 0
     wm overrideredirect $t 1
+    # (On Wayland a popup is drawn in the window it is transient for, else
+    # in the main window, and positions count from that window.)
+    wm transient $t [winfo toplevel $w]
     catch {wm attributes $t -type tooltip}
     label $t.l -text $text -justify left -background #ffffe0 -foreground black -padx 6 -pady 2 \
         -font TkTooltipFont

@@ -132,7 +132,8 @@ or if the last one needs a checkout and there is none).
 | Variable | What it does |
 |---|---|
 | `FOSSIL` | The Fossil to run: a path, or a name on the `PATH` (default `fossil`).  For trying another version: `FOSSIL=~/src/fossil-trunk/fossil ./tktaalik`.  The tests (`tests/run.sh`) use it too, for everything they run |
-| `WISH` | The Tk shells `tests/run.sh` and `tests/smoke.sh` run with, one or more (default `wish8.6 wish9.0`): `WISH=wish9.0 tests/run.sh`.  Tktaalik itself runs with the `wish` on the `PATH`, or the one it is started with (`wish9.0 tktaalik`); `install.sh --wish` chooses it for an installed copy |
+| `WISH` | The Tk shells `tests/run.sh` and `tests/smoke.sh` run with, one or more, names on the `PATH` or paths (default `wish8.6 wish9.0`): `WISH=wish9.0 tests/run.sh`.  Tktaalik itself runs with the `wish` on the `PATH`, or the one it is started with (`wish9.0 tktaalik`); `install.sh --wish` chooses it for an installed copy |
+| `TKTAALIK_WAYLAND` | If set (to 1), `tests/run.sh` and `tests/smoke.sh` run the tests under Wayland instead of Xvfb, for a Tk built for Wayland: each in a headless sway of its own (`tests/wl-run.sh`, which needs `sway`): `TKTAALIK_WAYLAND=1 WISH=~/src/tk-wayland/bin/wish9.2 tests/run.sh` |
 
 It also reads the usual ones:
 `XDG_CONFIG_HOME` (else `HOME`) for where its settings go,

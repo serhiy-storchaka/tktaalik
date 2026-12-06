@@ -153,6 +153,18 @@ waitUntil {[winfo exists .iconsTip.l]}
 check "tooltip with %: [.iconsTip.l cget -text]" {[.iconsTip.l cget -text] eq "Ctrl+0: 100%; {braces} \\ \$x \[cmd\]"}
 icons::tipHide
 destroy .ltip
+# A tooltip in another window: transient for it (on Wayland it is drawn
+# there, else in the main window).
+toplevel .tipwin
+ttk::label .tipwin.l -text tip
+pack .tipwin.l
+update
+icons::tooltip .tipwin.l "In another window"
+event generate .tipwin.l <Enter>
+waitUntil {[winfo exists .iconsTip.l] && [.iconsTip.l cget -text] eq "In another window"}
+check "tooltip in another window: transient for it: [wm transient .iconsTip]" {[wm transient .iconsTip] eq ".tipwin"}
+icons::tipHide
+destroy .tipwin .iconsTip
 
 # A line selected in a text, with its newline, pasted into entries: one
 # line (a text still gets the newlines).

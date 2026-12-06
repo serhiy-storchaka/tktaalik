@@ -1,5 +1,31 @@
-# The application icon (_NET_WM_ICON).
+# The application icon: on X11 the windows' _NET_WM_ICON; on Wayland the
+# app_id, the name of the .desktop file the compositor takes the icon from
+# (wm iconphoto does nothing there).
 source [file join [file dirname [info script]] common.tcl]
+if {[tk windowingsystem] eq "wayland"} {
+    # Under the headless sway of wl-run.sh, asked for its windows.  The
+    # application started as it is (sourced by this test, it would be
+    # named after it), its settings here.
+    set socks [glob -nocomplain -directory $env(XDG_RUNTIME_DIR) sway-ipc.*.sock]
+    if {[auto_execok swaymsg] eq "" || [llength $socks] != 1} {
+        puts "== $T(name): skipped (needs swaymsg and the sway of wl-run.sh)"
+        exit 0
+    }
+    proc appIds {} {
+        regexp -all -inline {"app_id": "[^"]*"} [exec swaymsg -s [lindex $::socks 0] -t get_tree]
+    }
+    wm withdraw .
+    set pid [exec env XDG_CONFIG_HOME=$T(tmp)/config [info nameofexecutable] \
+        [file join $T(dir) .. tktaalik] $T(repo) >& $T(tmp)/app.out &]
+    waitUntil {[llength [appIds]]}
+    check "app_id: [appIds]" {[appIds] eq {{"app_id": "tktaalik"}}}
+    set f [open [file join $T(dir) .. tools tktaalik.desktop]]
+    set desktop [read $f]
+    close $f
+    check "the .desktop file of that name: its icon" {[regexp -line {^Icon=tktaalik$} $desktop]}
+    exec kill $pid
+    done
+}
 if {[auto_execok xprop] eq "" || [auto_execok xwininfo] eq ""} {
     puts "== $T(name): skipped (needs xprop and xwininfo)"
     exit 0

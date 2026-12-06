@@ -721,7 +721,8 @@ proc tktaalik::textKeys {} {
 
 proc tktaalik::buildWindow {} {
     variable tabs
-    if {[tk windowingsystem] eq "x11" && "clam" in [ttk::style theme names]} {
+    # (Clam on X11 and Wayland: their default theme is Tk's plain one.)
+    if {[tk windowingsystem] ni {win32 aqua} && "clam" in [ttk::style theme names]} {
         ttk::style theme use clam
     }
     # Rows as high as the text: the theme's row height does not follow the

@@ -1,6 +1,7 @@
 #!/bin/sh
 # The smoke test on any repositories (only read): every tab and window, with
-# each Tk in $WISH (default "wish8.6 wish9.0"), under Xvfb:
+# each Tk in $WISH (default "wish8.6 wish9.0"), under Xvfb (under Wayland
+# with TKTAALIK_WAYLAND, as run.sh):
 #
 #   tests/smoke.sh ~/src/tcl.fossil ~/src/fossil.fossil ...
 #
@@ -29,7 +30,12 @@ for w in $WISH; do
         home=$TKTAALIK_TMP/home-smoke
         rm -rf "$home"; mkdir -p "$home"
         echo "== $w $(basename "$repo")"
-        out=$(TKTAALIK_REPO=$repo FOSSIL_HOME=$home timeout 600 $dbus xvfb-run -a "$w" smoke.tcl 2>&1)
+        # (The D-Bus session inside the display, as in run.sh.)
+        if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
+            out=$(TKTAALIK_REPO=$repo FOSSIL_HOME=$home timeout 600 sh wl-run.sh "$w" smoke.tcl 2>&1)
+        else
+            out=$(TKTAALIK_REPO=$repo FOSSIL_HOME=$home timeout 600 xvfb-run -a $dbus "$w" smoke.tcl 2>&1)
+        fi
         rc=$?
         echo "$out" | grep -v -e WARNING -e 'accessibility bus' -e 'SpiRegistry'
         [ $rc -eq 0 ] || status=1

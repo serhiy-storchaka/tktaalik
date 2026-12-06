@@ -33,6 +33,7 @@ proc key {e k} { focus -force $e; update; event generate $e $k; update }
 
 typeIn $q us
 check "a key typed: offered [list [items $q]]" {[shown $q] && [string match "user:*" [lindex [items $q] 0]]}
+check "the list: transient for the window: [wm transient $q.complete]" {[wm transient $q.complete] eq "."}
 check "keys: no icons" {[lsort -unique [icons $q]] eq "{}"}
 key $q <Tab>
 check "Tab: the key, its values at once: [list [$q get]]" {[$q get] eq "user:" && [shown $q] && "@me" in [items $q]}
