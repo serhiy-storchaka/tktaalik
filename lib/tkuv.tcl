@@ -291,7 +291,8 @@ proc tkuv::askName {title label initial hint} {
     ttk::frame $w.f -padding 10
     ttk::label $w.f.l -text $label
     ttk::entry $w.f.e -textvariable tkuv::dlgName -width 50
-    ttk::label $w.f.hint -text $hint -foreground gray35 -justify left
+    ttk::label $w.f.hint -text $hint -justify left
+    ui::colours $w.f.hint {} -foreground dim
     ttk::frame $w.f.b
     ttk::button $w.f.b.ok -text OK -default active -command {set tkuv::dlgDone ok}
     ttk::button $w.f.b.cancel -text Cancel -command {set tkuv::dlgDone cancel}
@@ -450,7 +451,8 @@ proc tkuv::edit {} {
     ttk::scrollbar $w.f.y -command [list $w.f.t yview]
     ttk::scrollbar $w.f.x -orient horizontal -command [list $w.f.t xview]
     ttk::frame $w.f.b
-    ttk::label $w.f.b.hint -text "Nothing is synced." -foreground gray35
+    ttk::label $w.f.b.hint -text "Nothing is synced."
+    ui::colours $w.f.b.hint {} -foreground dim
     ttk::button $w.f.b.save -text Save -command {set tkuv::dlgDone ok}
     ttk::button $w.f.b.cancel -text Cancel -command {set tkuv::dlgDone cancel}
     pack $w.f.b.hint -side left

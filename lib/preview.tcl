@@ -51,7 +51,7 @@ proc preview::create {w} {
     grid columnconfigure $w.doc 0 -weight 1
     grid rowconfigure $w.doc 0 -weight 1
     htmltext::styles $w.doc.t
-    $w.doc.t tag configure message -foreground gray40
+    ui::colours $w.doc.t message -foreground dim
     $w.doc.t tag configure man -font TkFixedFont
     $w.doc.t tag configure man-b -font [list {*}[font actual TkFixedFont] -weight bold]
     $w.doc.t tag configure man-i -underline 1

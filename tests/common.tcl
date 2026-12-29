@@ -14,6 +14,9 @@
 #   TKTAALIK_XBUTTON  optional: the XTEST helper (tests/xbutton.c)
 
 set ::tktaalik_test 1
+# Tk 9.2 asks the desktop's portal for its appearance (light or dark) and
+# for dialogs: not in the tests, which are the same on every desktop.
+namespace eval ::tk::portal { variable enabled 0 }
 # Windows: the files the tests write (open in their own scripts, at the
 # top level) with LF line endings, as on the other systems: Fossil refuses
 # to commit CR/LF ones, and diffs would be of every line.  The

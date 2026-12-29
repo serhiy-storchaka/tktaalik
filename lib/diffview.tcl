@@ -135,7 +135,8 @@ proc diffview::panel {w args} {
     pack $w.bar.title -side left
     pack $w.bar.sidebyside $w.bar.unified -side right -padx {4 0}
     # Which versions are compared (fossil diff -h), when known.
-    ttk::label $w.versions -foreground gray35 -padding {8 0}
+    ttk::label $w.versions -padding {8 0}
+    ui::colours $w.versions {} -foreground dim
 
     ttk::panedwindow $w.p -orient horizontal
     ui::splitByWeights $w.p
@@ -144,8 +145,8 @@ proc diffview::panel {w args} {
     ttk::treeview $w.p.files.t -columns {added deleted file} -show headings \
         -selectmode browse -yscrollcommand [list $w.p.files.y set]
     $w.p.files.t tag configure hit -font TkHeadingFont
-    $w.p.files.t tag configure conflict -foreground red3
-    $w.p.files.t tag configure warn -foreground darkorange3
+    ui::colours $w.p.files.t conflict -foreground error
+    ui::colours $w.p.files.t warn -foreground warn
     ttk::scrollbar $w.p.files.y -command [list $w.p.files.t yview]
     set char [font measure TkDefaultFont 0]
     foreach {col heading width anchor} {added + 6 e deleted \u2212 6 e file File 30 w} {
@@ -164,15 +165,16 @@ proc diffview::panel {w args} {
             -yscrollcommand [list diffview::scrolled $w $side]
         ttk::scrollbar $w.p.diff.x$side -orient horizontal -command [list $w.p.diff.$side xview]
         set d $w.p.diff.$side
-        $d tag configure added -background #e6ffec
-        $d tag configure removed -background #ffebe9
-        $d tag configure addedText -foreground darkgreen
-        $d tag configure removedText -foreground darkred
-        $d tag configure hunk -foreground blue4 -background gray95
-        $d tag configure meta -foreground gray45
-        $d tag configure file -font TkHeadingFont -background gray88 -spacing1 6 -spacing3 4
-        $d tag configure lineno -foreground gray55
-        $d tag configure filler -background gray94
+        ui::colours $d added -background addedbg
+        ui::colours $d removed -background removedbg
+        ui::colours $d addedText -foreground good
+        ui::colours $d removedText -foreground bad
+        ui::colours $d hunk -foreground heading -background shade
+        ui::colours $d meta -foreground dim
+        $d tag configure file -font TkHeadingFont -spacing1 6 -spacing3 4
+        ui::colours $d file -background shade2
+        ui::colours $d lineno -foreground faint
+        ui::colours $d filler -background shade
         # The selection over the colours: tags made later are above it.
         $d tag raise sel
     }

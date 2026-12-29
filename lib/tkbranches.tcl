@@ -741,7 +741,7 @@ proc tkbranches::showDescendants {uuid} {
 proc tkbranches::showError {msg} {
     variable status
     set status "Search: $msg"
-    .branches.status configure -foreground red3
+    ui::colours .branches.status {} -foreground error
 }
 
 # Add a term to the search, e.g. from the context menu.
@@ -1028,7 +1028,7 @@ proc tkbranches::updateStatus {} {
 proc tkbranches::showCount {} {
     variable status
     variable statusTail
-    .branches.status configure -foreground ""
+    ui::colours .branches.status {} -foreground ""
     set n [llength [.branches.main.list.t children {}]]
     set status "$n branch[expr {$n == 1 ? "" : "es"}]  \u00b7  $statusTail"
 }
@@ -1518,7 +1518,7 @@ proc tkbranches::build {} {
     grid .branches.main.list.x -sticky ew
     grid columnconfigure .branches.main.list 0 -weight 1
     grid rowconfigure .branches.main.list 0 -weight 1
-    .branches.main.list.t tag configure inactive -foreground gray45
+    ui::colours .branches.main.list.t inactive -foreground dim
     .branches.main.list.t tag configure current -font TkHeadingFont
 
     ttk::frame .branches.main.details
@@ -1536,7 +1536,8 @@ proc tkbranches::build {} {
     icons::copyButton .branches.main.details.copytip "Copy the last check-in's hash (all of it)" \
         {ui::copy [dict get $tkbranches::branches($tkbranches::selected) tip]}
     ttk::label .branches.main.details.tip -textvariable tkbranches::tipHash -font TkFixedFont
-    ttk::label .branches.main.details.tiplabel -text "Last check-in" -foreground gray40
+    ttk::label .branches.main.details.tiplabel -text "Last check-in"
+    ui::colours .branches.main.details.tiplabel {} -foreground dim
     pack .branches.main.details.copytip .branches.main.details.tip .branches.main.details.tiplabel \
         -in .branches.main.details.top -side right -padx {4 0}
     icons::copyButton .branches.main.details.copy "Copy the branch name" \
@@ -1569,7 +1570,7 @@ proc tkbranches::build {} {
     icons::tooltip $b.how "Checked: from the other's tip (fossil diff --from OTHER --to\nBRANCH, as git diff OTHER BRANCH), with what the other changed\nsince they parted as well, reverted.\nUnchecked: from their common ancestor (git diff OTHER...BRANCH)."
     howState
     tree .branches.main.details.nb.tickets {id {Ticket 11} status {Status 18} type {Type 10} title {Title 60 1}}
-    .branches.main.details.nb.tickets.t tag configure inactive -foreground gray45
+    ui::colours .branches.main.details.nb.tickets.t inactive -foreground dim
     .branches.main.details.nb add .branches.main.details.nb.checkins -text Check-ins
     .branches.main.details.nb add .branches.main.details.nb.files -text Files
     .branches.main.details.nb add .branches.main.details.nb.tickets -text Tickets

@@ -40,6 +40,24 @@
 #   ui::textSize ?FACTOR?       that size (1 is 100%): to keep in settings
 #   ui::whenTextSize SCRIPT     SCRIPT run when that size changes (what is
 #                               drawn in that size, as charts)
+#   ui::colours W TAG OPTION NAME ?OPTION NAME...?
+#                               the colour OPTIONs of W's tag TAG (a text or
+#                               a treeview; of W itself if TAG is "") in the
+#                               colours NAME, set again when the theme or
+#                               the appearance (light, dark) changes (until
+#                               set to ""); no colours of its own in the
+#                               code but these.
+#                               NAME: one of ui::palette (error, link,
+#                               addedbg...), a shade of W's text over its
+#                               background (ui::shades: dim, faint, shade...),
+#                               @background (W's), @frame and @frameText (a
+#                               frame's background, a label's text), ""
+#                               (the default, not set again)
+#   ui::colour NAME ?W?         that colour for W (default "."), once
+#   ui::dark ?W?                1 if W's background (default "."), or the
+#                               colour W, is dark
+#   ui::whenColours SCRIPT      SCRIPT run when the colours change (what is
+#                               drawn in them, as charts and icons)
 #   ui::openFile PATH ?-parent W? ?-title T?
 #                               the file in the program the desktop opens
 #                               its kind with (to edit or view it): 1 if
@@ -64,6 +82,42 @@ namespace eval ui {
     variable zoomed             ;# array: text -> dict {TAG OPTION} -> {ORIGINAL SET}
     variable wheel 0            ;# Ctrl+Wheel turned short of a step
     variable sizeScripts {}     ;# run when the text size changes
+    # The colours by name, for a light background and for a dark one (the
+    # light ones as they were before there were dark ones).
+    variable palette {
+        error       {red3 #ff6b68}
+        warn        {darkorange3 #f0a03c}
+        good        {darkgreen #6cc46c}
+        bad         {darkred #ff7b72}
+        plus        {#1a7f37 #56d364}
+        minus       {#cf222e #ff7b72}
+        link        {#0b57d0 #8ab4f8}
+        heading     {blue4 #a8c7fa}
+        unsent      {#a05000 #f0a050}
+        private     {#6a3d9a #c8a2f0}
+        branch      {#1f5f9f #79b8ff}
+        property    {#7a5a00 #e0c060}
+        addedbg     {#e6ffec #1e3d27}
+        removedbg   {#ffebe9 #4b2629}
+        changedbg   {#fff3c4 #4a4220}
+        markbg      {#fff3a0 #6b5f10}
+        hoverbg     {#d3e3fd #2f4b6e}
+        goodbg      {#d8f0d8 #2a472a}
+        badbg       {#f6d6d6 #4f2b2b}
+        chartbg     {white #2d2d2d}
+        grid        {#e4e4e4 #4a4a4a}
+        hover       {#eef3fa #3a4656}
+        empty       {#ebedf0 #3a3d42}
+    }
+    # The shades: how much of the text's colour over the background, so
+    # that they suit any colours (grey 40 is dim on white).
+    variable shades {
+        text 1.0 dim 0.6 faint 0.45 cardhead 0.14 shade2 0.12 shade 0.05 cardbody 0.03
+    }
+    variable painted {}         ;# dict: {W TAG} -> OPTION -> NAME
+    variable paintLimit 500     ;# when to drop the windows gone from it
+    variable colourScripts {}   ;# run when the colours change
+    variable colouredFor {}     ;# the colours they were set for (ui::Ground)
     variable copies ""          ;# the folder of the copies opened (ui::openCopy)
 }
 
@@ -712,3 +766,159 @@ proc ui::removeCopies {} {
     if {$copies ne ""} { catch {file delete -force $copies} }
     set copies ""
 }
+
+# ------------------------------------------------------------------ colours
+
+proc ui::colours {w tag args} {
+    variable painted
+    variable paintLimit
+    set key [list $w $tag]
+    foreach {option name} $args {
+        set colour [colour $name $w [expr {$tag eq ""}]]
+        SetColour $w $tag $option $colour
+        if {$name eq ""} {
+            if {[dict exists $painted $key $option]} { dict unset painted $key $option }
+        } else {
+            dict set painted $key $option $name
+        }
+    }
+    if {[dict exists $painted $key] && ![dict size [dict get $painted $key]]} {
+        dict unset painted $key
+    }
+    if {[dict size $painted] > $paintLimit} {
+        dict for {k -} $painted {
+            if {![winfo exists [lindex $k 0]]} { dict unset painted $k }
+        }
+        set paintLimit [expr {max(500, 2 * [dict size $painted])}]
+    }
+    return
+}
+
+# (SELF: the colour of an option of W itself, which is not to be taken from
+# what that option is now.)
+proc ui::colour {name {w .} {self 0}} {
+    variable palette
+    variable shades
+    if {$name eq ""} { return "" }
+    if {![winfo exists $w]} { set w . }
+    if {$name eq "@frame"} {
+        set bg [ttk::style lookup TFrame -background]
+        return [if {$bg ne ""} {set bg} else {. cget -background}]
+    }
+    if {$name eq "@frameText"} {
+        set fg [ttk::style lookup TLabel -foreground]
+        if {$fg eq ""} { set fg [ttk::style lookup . -foreground] }
+        return [if {$fg ne ""} {set fg} else {string cat black}]
+    }
+    lassign [Ground $w $self] fg bg
+    if {$name eq "@background"} { return $bg }
+    if {[dict exists $palette $name]} {
+        return [lindex [dict get $palette $name] [IsDark $bg]]
+    }
+    if {[dict exists $shades $name]} {
+        set f [dict get $shades $name]
+        set rgb [lmap a [winfo rgb $w $bg] b [winfo rgb $w $fg] {
+            expr {round(($a + ($b - $a) * $f) / 257.0)}
+        }]
+        return [format #%02x%02x%02x {*}$rgb]
+    }
+    return $name
+}
+
+proc ui::dark {{w .}} {
+    if {![winfo exists $w]} { return [IsDark $w] }
+    IsDark [lindex [Ground $w 1] 1]
+}
+
+proc ui::whenColours {script} {
+    variable colourScripts
+    if {$script ni $colourScripts} { lappend colourScripts $script }
+}
+
+proc ui::IsDark {colour} {
+    lassign [winfo rgb . $colour] r g b
+    expr {(0.299 * $r + 0.587 * $g + 0.114 * $b) / 65535 < 0.5}
+}
+
+# The text's colour and the background of W: its own (a text's), else its
+# style's (a ttk widget's).  With SELF not its own: those it would have by
+# default (the palette's), as the colour of one of them is to be chosen.
+proc ui::Ground {w self} {
+    set fg ""
+    set bg ""
+    set ttk [expr {![catch {$w cget -style} style]}]
+    if {$ttk} {
+        if {$style eq ""} { set style [winfo class $w] }
+        if {[winfo class $w] in {Treeview TEntry TCombobox TSpinbox}} {
+            set bg [ttk::style lookup $style -fieldbackground]
+        }
+        if {$bg eq ""} { set bg [ttk::style lookup $style -background] }
+        set fg [ttk::style lookup $style -foreground]
+        if {$bg eq ""} { set bg [ttk::style lookup . -background] }
+        if {$fg eq ""} { set fg [ttk::style lookup . -foreground] }
+    } else {
+        foreach option {-foreground -background} var {fg bg} {
+            if {[catch {$w configure $option} spec]} continue
+            if {!$self} {
+                set $var [lindex $spec 4]
+            } else {
+                set $var [option get $w [lindex $spec 1] [lindex $spec 2]]
+                if {[set $var] eq ""} { set $var [lindex $spec 3] }
+            }
+        }
+    }
+    if {$bg eq ""} { set bg [. cget -background] }
+    if {$fg eq ""} {
+        # (A canvas: the palette's text colour, or what can be read.)
+        set fg [option get . foreground Foreground]
+        if {$fg eq "" || [IsDark $fg] == [IsDark $bg]} {
+            set fg [if {[IsDark $bg]} {string cat white} else {string cat black}]
+        }
+    }
+    list $fg $bg
+}
+
+proc ui::SetColour {w tag option colour} {
+    if {$tag eq ""} {
+        $w configure $option $colour
+    } else {
+        $w tag configure $tag $option $colour
+    }
+}
+
+# The theme or the appearance changed: the colours again, once.
+proc ui::ColoursChanged {} {
+    after cancel ui::Recolour
+    after idle ui::Recolour
+}
+
+# (Only if the colours changed: every change of a style, as that of a
+# button's, also sends <<ThemeChanged>>.)
+proc ui::Recolour {} {
+    variable painted
+    variable colourScripts
+    variable colouredFor
+    set now [list [ttk::style theme use] [Ground . 1]]
+    if {[ttk::style lookup . -background] ne ""} {
+        lappend now [ttk::style lookup . -background] [ttk::style lookup . -foreground]
+    }
+    if {$now eq $colouredFor} return
+    set colouredFor $now
+    dict for {key options} $painted {
+        lassign $key w tag
+        if {![winfo exists $w]} {
+            dict unset painted $key
+            continue
+        }
+        dict for {option name} $options {
+            SetColour $w $tag $option [colour $name $w [expr {$tag eq ""}]]
+        }
+    }
+    foreach script $colourScripts { uplevel #0 $script }
+}
+
+# (<<ThemeChanged>> comes to every window, "." among them; Tk 9.2 changes the
+# theme when the appearance changes, and also sends <<AppearanceChanged>>.)
+bind UiColours <<ThemeChanged>> ui::ColoursChanged
+bind UiColours <<AppearanceChanged>> ui::ColoursChanged
+if {"UiColours" ni [bindtags .]} { bindtags . [linsert [bindtags .] end UiColours] }

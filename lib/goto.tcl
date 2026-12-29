@@ -427,7 +427,7 @@ proc goto::build {} {
         $t heading $col -text $heading -anchor w
         $t column $col -width [expr {$width * $char}] -stretch $stretch
     }
-    $t tag configure none -foreground gray50
+    ui::colours $t none -foreground faint
     grid $t .goto.list.y -sticky news
     grid columnconfigure .goto.list 0 -weight 1
     grid rowconfigure .goto.list 0 -weight 1

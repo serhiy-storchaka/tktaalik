@@ -55,7 +55,7 @@ dict for {tab list} $lists {
         if {![winfo exists $w]} continue
         set var [$w cget -textvariable]
         set text [expr {$var ne "" ? [set ::$var] : [$w cget -text]}]
-        if {![catch {$w cget -foreground} fg] && $fg eq "red3"} { lappend red "$tab: $text" }
+        if {![catch {$w cget -foreground} fg] && $fg eq [ui::colour error]} { lappend red "$tab: $text" }
     }
     puts [format "  %-9s %5s ms  %6s rows  %s" $tab $t $rows [string range $text 0 90]]
     # The details of the first item.

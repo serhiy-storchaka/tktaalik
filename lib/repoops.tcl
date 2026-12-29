@@ -419,7 +419,7 @@ proc repoops::allChanges {} {
     text $w.t -height 24 -width 90 -wrap none -font TkFixedFont -yscrollcommand [list $w.y set]
     ttk::scrollbar $w.y -command [list $w.t yview]
     $w.t tag configure head -font TkHeadingFont -spacing1 6
-    $w.t tag configure none -foreground gray45
+    ui::colours $w.t none -foreground dim
     ttk::frame $w.b -padding 6
     ttk::button $w.b.close -text Close -command [list destroy $w]
     pack $w.b.close -side right

@@ -45,7 +45,7 @@ check "alternatives" {[q file:README,tkFont] eq {1 2 4}}
 # errors
 foreach {bad expect} {is:foo {use is:current} on:xyz {not a check-in} files:x {bad number} foo:bar {unknown key} date:2026-13 {bad date}} {
     set tkstash::query $bad; tkstash::search; update
-    check "error $bad" {[string match "*$expect*" $tkstash::status] && [.stash.status cget -foreground] eq "red3"}
+    check "error $bad" {[string match "*$expect*" $tkstash::status] && [.stash.status cget -foreground] eq [ui::colour error]}
 }
 q ""
 check "status back: $tkstash::status" {[string match "4 stashes*" $tkstash::status]}

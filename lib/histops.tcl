@@ -104,8 +104,10 @@ proc histops::archive {repo checkin {label ""}} {
     ttk::entry $w.include -textvariable histops::archive(include) -width 40
     ttk::label $w.lx -text "Except files:"
     ttk::entry $w.exclude -textvariable histops::archive(exclude) -width 40
-    ttk::label $w.hint -foreground gray40 -text "Globs, comma-separated: generic/*,doc/*.n"
-    ttk::label $w.count -textvariable histops::archive(count) -foreground gray40
+    ttk::label $w.hint -text "Globs, comma-separated: generic/*,doc/*.n"
+    ui::colours $w.hint {} -foreground dim
+    ttk::label $w.count -textvariable histops::archive(count)
+    ui::colours $w.count {} -foreground dim
     grid $w.lf $w.fmt -sticky w -pady 2
     grid $w.ln $w.name -sticky ew -pady 2
     grid $w.li $w.include -sticky ew -pady 2

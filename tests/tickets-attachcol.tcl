@@ -17,7 +17,7 @@ foreach {q cond} [list {attachments:>0} "$att > 0" {has:attachments} "$att > 0" 
     set tktsearch::query $q; tktsearch::search; update
     regexp {^([0-9]+) ticket} $tktsearch::status -> n
     set exp [sqlcount $cond]
-    check "$q: $n = SQL $exp" {$n == $exp && [.tickets.status cget -foreground] ne "red3"}
+    check "$q: $n = SQL $exp" {$n == $exp && [.tickets.status cget -foreground] ne [ui::colour error]}
 }
 set tktsearch::query {has:attachments}; tktsearch::search; update
 tablecols::sortBy $t attachments; update

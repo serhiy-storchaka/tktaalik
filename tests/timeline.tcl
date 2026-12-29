@@ -7,7 +7,7 @@ proc q {text {view all}} {
     tktimeline::search 1
     after cancel {tktimeline::search}
     update
-    if {[.timeline.status cget -foreground] eq "red3"} { puts "   ERROR for $text: $tktimeline::status"; return {} }
+    if {[.timeline.status cget -foreground] eq [ui::colour error]} { puts "   ERROR for $text: $tktimeline::status"; return {} }
     .timeline.main.list.t children {}
 }
 proc rows {} { lmap id [.timeline.main.list.t children {}] { set tktimeline::rows($id) } }
@@ -66,7 +66,7 @@ check "outgoing = unsent events ($unsent)" {[llength $out] == $unsent}
 # errors
 foreach {bad expect} {kind:foo {use kind:} date:2026-13 {bad date} foo:bar {unknown key} pull:x {pull:1} ticket:xyz {not a ticket}} {
     set tktimeline::query $bad; tktimeline::search; after cancel {tktimeline::search}; update
-    check "error $bad: $tktimeline::status" {[string match "*$expect*" $tktimeline::status] && [.timeline.status cget -foreground] eq "red3"}
+    check "error $bad: $tktimeline::status" {[string match "*$expect*" $tktimeline::status] && [.timeline.status cget -foreground] eq [ui::colour error]}
 }
 # details
 q "kind:ci hash:$ci"

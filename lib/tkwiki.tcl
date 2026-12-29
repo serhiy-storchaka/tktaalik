@@ -117,7 +117,7 @@ proc tkwiki::build {} {
     grid $t .wiki.main.list.y -sticky news
     grid columnconfigure .wiki.main.list 0 -weight 1
     grid rowconfigure .wiki.main.list 0 -weight 1
-    $t tag configure deleted -foreground gray50
+    ui::colours $t deleted -foreground faint
     tablecols::setup $t {
         title    {heading Page width 30 stretch 1}
         kind     {heading Kind width 13}
@@ -139,7 +139,8 @@ proc tkwiki::build {} {
     icons::copyButton $p.head.copy "Copy the name" {ui::copy [.wiki.main.page.head.title cget -text]}
     $p.head.copy state disabled
     pack $p.head.title $p.head.copy -in $p.head.t -side left
-    ttk::label $p.head.meta -foreground gray35
+    ttk::label $p.head.meta
+    ui::colours $p.head.meta {} -foreground dim
     ttk::frame $p.head.v
     ttk::frame $p.head.a
     ttk::label $p.head.vl -text "Version:"
@@ -176,7 +177,7 @@ proc tkwiki::build {} {
         -state disabled -yscrollcommand [list $p.y set]
     ttk::scrollbar $p.y -command [list $d yview]
     $d tag configure body -lmargin1 4 -lmargin2 4
-    $d tag configure missing -foreground gray45
+    ui::colours $d missing -foreground dim
     grid $p.head - -sticky ew
     grid $d $p.y -sticky news
     # The attachments, under the page (only if it has some).
@@ -699,7 +700,7 @@ proc tkwiki::buildAttachments {f} {
         $tv column $col -width [expr {$chars * $char}] -anchor $anchor \
             -stretch [expr {$col in {file comment}}]
     }
-    $tv tag configure missing -foreground gray50
+    ui::colours $tv missing -foreground faint
     grid $tv $f.y -sticky news -pady {4 0}
     grid columnconfigure $f 0 -weight 1
     bind $tv <Double-1> {
@@ -1003,7 +1004,8 @@ proc tkwiki::editor {mode} {
         -repo $::tkwiki::repo -text $text
     grid $f.editor - - - -sticky news -pady {6 0}
     ttk::frame $f.b
-    ttk::label $f.b.who -text "As $user; nothing is pushed." -foreground gray35
+    ttk::label $f.b.who -text "As $user; nothing is pushed."
+    ui::colours $f.b.who {} -foreground dim
     ttk::button $f.b.commit -text Commit -command {set tkwiki::editDone ok}
     ttk::button $f.b.cancel -text Cancel -command {set tkwiki::editDone cancel}
     pack $f.b.who -side left

@@ -173,8 +173,9 @@ proc tkremotes::add {{from ""}} {
         set addUrl [dict get $remotes $from]
         $w.f.url state readonly
     } else {
-        ttk::label $w.f.hint -foreground gray35 \
+        ttk::label $w.f.hint \
             -text "Without a name: the URL becomes the default remote."
+        ui::colours $w.f.hint {} -foreground dim
     }
     ttk::frame $w.f.b
     ttk::button $w.f.b.ok -text Add -default active -command {set tkremotes::addDone ok}

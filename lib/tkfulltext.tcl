@@ -117,13 +117,16 @@ proc tkfulltext::build {} {
     grid $d .search.main.y -sticky news
     grid columnconfigure .search.main 0 -weight 1
     grid rowconfigure .search.main 0 -weight 1
-    $d tag configure kind -font TkDefaultFont -foreground gray40
-    $d tag configure title -font TkHeadingFont -foreground blue4 -spacing1 8
-    $d tag configure date -font TkDefaultFont -foreground gray40
+    $d tag configure kind -font TkDefaultFont
+    ui::colours $d kind -foreground dim
+    $d tag configure title -font TkHeadingFont -spacing1 8
+    ui::colours $d title -foreground heading
+    $d tag configure date -font TkDefaultFont
+    ui::colours $d date -foreground dim
     $d tag configure snippet -lmargin1 16 -lmargin2 16 -spacing3 2
     # (A mark at the start of a line: not its margin too.)
-    $d tag configure mark -background #fff3a0 -lmargincolor [$d cget -background]
-    $d tag configure current -background gray92
+    ui::colours $d mark -background markbg -lmargincolor @background
+    ui::colours $d current -background shade2
     $d tag bind title <Enter> [list $d configure -cursor hand2]
     $d tag bind title <Leave> [list $d configure -cursor arrow]
 

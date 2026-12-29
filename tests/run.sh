@@ -70,7 +70,7 @@ if [ "${1:-}" = --one ]; then
     if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
         out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} sh wl-run.sh "$w" -encoding utf-8 "$t.tcl" 2>&1)
     else
-        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} xvfb-run -a -n "$display" $dbus "$w" -encoding utf-8 "$t.tcl" 2>&1)
+        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} env -u WAYLAND_DISPLAY -u SWAYSOCK xvfb-run -a -n "$display" $dbus "$w" -encoding utf-8 "$t.tcl" 2>&1)
     fi
     rc=$?
     echo $(( $(date +%s) - start )) > "$log.time"
@@ -102,6 +102,14 @@ if [ -n "${FOSSIL:-}" ]; then
     export FOSSIL PATH
     echo "With $(fossil version | head -1)"
 fi
+# Tk 9.1 with accessibility needs a D-Bus session, and Tk 9.2 asks the
+# desktop's portal on it: a private one, which starts no services (under
+# Wayland wl-run.sh makes it).  Neither may get the user's display: under
+# Xvfb no WAYLAND_DISPLAY.
+dbus=""
+command -v dbus-run-session >/dev/null 2>&1 &&
+    dbus="dbus-run-session --config-file=$(pwd)/dbus-session.conf --"
+export dbus
 # The repositories: made for those not named, kept while the script, its
 # data and the Fossil are the same, in the same month (they have events of
 # the last year).
@@ -113,7 +121,7 @@ if [ -z "${TKTAALIK_REPO:-}" ] || [ -z "${TKTAALIK_REPO2:-}" ] || [ -z "${TKTAAL
         if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
             sh wl-run.sh "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"
         else
-            xvfb-run -a "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"
+            env -u WAYLAND_DISPLAY -u SWAYSOCK xvfb-run -a $dbus "${WISH%% *}" -encoding utf-8 make-repos.tcl "$repos"
         fi
         if [ $? -ne 0 ]; then
             echo "The test repositories could not be made (make-repos.tcl)"
@@ -140,11 +148,6 @@ elif [ -z "${TKTAALIK_XBUTTON:-}" ] && command -v cc >/dev/null 2>&1 &&
     TKTAALIK_XBUTTON=$TKTAALIK_TMP/xbutton
 fi
 export TKTAALIK_XBUTTON=${TKTAALIK_XBUTTON:-}
-# Tk 9.1 with accessibility needs a D-Bus session; a private one (under
-# Wayland wl-run.sh makes it).
-dbus=""
-command -v dbus-run-session >/dev/null 2>&1 && dbus="dbus-run-session --"
-export dbus
 tests=${*:-$(ls *.tcl | grep -v -x -e common.tcl -e smoke.tcl -e make-repos.tcl | sed "s/\.tcl$//")}
 rm -rf "$TKTAALIK_TMP/out"; mkdir -p "$TKTAALIK_TMP/out"
 # Each test its own X display number (xvfb-run -a starting from it): two

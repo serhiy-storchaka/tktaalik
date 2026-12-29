@@ -147,13 +147,19 @@ proc htmltext::endLink {stVar} {
 }
 
 # The arrow of external links ("\u2197"), as high as about half a line of
-# text, in the colour of links: drawn once.
+# text, in the colour of links: drawn once, and again in their new colour.
 proc htmltext::arrow {} {
     set size [expr {max(7, int([font metrics TkTextFont -linespace] * 0.55))}]
     set name ::htmltext::arrow$size
     if {$name in [image names]} { return $name }
     image create photo $name -width $size -height $size
-    set colour #0b57d0
+    DrawArrow $name
+}
+
+proc htmltext::DrawArrow {name} {
+    set size [image width $name]
+    $name blank
+    set colour [ui::colour link]
     set t [expr {$size >= 12 ? 2 : 1}]
     set e [expr {$size - 1}]
     # The shaft, from the lower left corner to the upper right one.
@@ -167,6 +173,12 @@ proc htmltext::arrow {} {
     $name put $colour -to [expr {$size - $h}] 0 $size $t
     $name put $colour -to [expr {$size - $t}] 0 $size $h
     return $name
+}
+
+ui::whenColours {
+    foreach name [image names] {
+        if {[string match ::htmltext::arrow* $name]} { htmltext::DrawArrow $name }
+    }
 }
 
 # Align the columns of the table just inserted: tab stops after the widest
@@ -212,12 +224,13 @@ proc htmltext::styles {w} {
     if {"ht-link" in [$w tag names]} return
     set line [font metrics TkTextFont -linespace]
     $w tag configure ht-gap -font [list {*}[font actual TkTextFont] -size -[expr {$line / 2}]]
-    $w tag configure ht-code -background gray90
-    $w tag configure ht-quote -foreground gray30
-    $w tag configure ht-rule -foreground gray60
+    ui::colours $w ht-code -background shade2
+    ui::colours $w ht-quote -foreground dim
+    ui::colours $w ht-rule -foreground faint
     $w tag configure ht-strike -overstrike 1
     $w tag configure ht-underline -underline 1
-    $w tag configure ht-link -foreground #0b57d0 -underline 1
+    $w tag configure ht-link -underline 1
+    ui::colours $w ht-link -foreground link
     $w tag bind ht-link <Enter> [list ::apply {{w} {
         if {[$w cget -cursor] ne $::htmltext::linkCursor} { set ::htmltext::cursor($w) [$w cget -cursor] }
         $w configure -cursor $::htmltext::linkCursor

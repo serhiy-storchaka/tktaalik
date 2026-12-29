@@ -42,8 +42,8 @@ check "a cell's own tip" {[winfo exists .iconsTip] && [.iconsTip.l cget -text] e
 eval [.c.g bind $cell <Leave>]
 eval [.c.g bind $cell <ButtonRelease-1>]
 check "a cell clicked: $::clicked" {$::clicked eq {d3}}
-check "shades: none grey, more darker" {[.c.g itemcget [lindex [.c.g find withtag cell1] 0] -fill] eq $charts::empty
-    && [.c.g itemcget $cell -fill] eq [charts::Shade 9 9]}
+check "shades: none grey, more darker" {[.c.g itemcget [lindex [.c.g find withtag cell1] 0] -fill] eq [ui::colour empty .c.g]
+    && [.c.g itemcget $cell -fill] eq [charts::Shade .c.g 9 9]}
 check "the message" {[.c.m itemcget [lindex [.c.m find all] 0] -text] eq "Nothing here"}
 
 # The data and the SVG.

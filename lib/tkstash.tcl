@@ -306,7 +306,7 @@ proc tkstash::search {{remember 0}} {
 proc tkstash::showError {msg} {
     variable status
     set status "Search: $msg"
-    .stash.status configure -foreground red3
+    ui::colours .stash.status {} -foreground error
 }
 
 proc tkstash::showList {} {
@@ -345,7 +345,7 @@ proc tkstash::showList {} {
     set status [expr {$shown == $n ? "$n stash[expr {$n == 1 ? "" : "es"}]"
         : "$shown of $n stashes"}]
     append status "  \u00b7  checkout $root"
-    .stash.status configure -foreground ""
+    ui::colours .stash.status {} -foreground ""
 }
 
 # ---------------------------------------------------------------- details
@@ -859,12 +859,12 @@ proc tkstash::build {} {
     bind .stash.main.details.text <Configure> tkstash::fitHeader
     set d .stash.main.details.text
     $d tag configure title -font TkHeadingFont
-    $d tag configure meta -foreground gray40
+    ui::colours $d meta -foreground dim
     $d tag configure comment -font TkFixedFont
-    $d tag configure renamed -foreground #6a3d9a
-    $d tag configure conflict -foreground red3
-    $d tag configure warn -foreground darkorange3
-    $d tag configure clean -foreground darkgreen
+    ui::colours $d renamed -foreground private
+    ui::colours $d conflict -foreground error
+    ui::colours $d warn -foreground warn
+    ui::colours $d clean -foreground good
     .stash.main add .stash.main.list -weight 1
     .stash.main add .stash.main.details -weight 3
     ttk::label .stash.status -textvariable tkstash::status -padding {6 2} -anchor w

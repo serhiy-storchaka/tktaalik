@@ -111,8 +111,9 @@ proc tkforum::build {} {
     ttk::scrollbar .forum.main.thread.y -command [list $d yview]
     $d tag configure title -font TkHeadingFont -spacing3 6
     $d tag configure head -font TkHeadingFont -spacing1 8 -spacing3 2
-    $d tag configure meta -font TkDefaultFont -foreground gray40
-    $d tag configure missing -foreground gray45
+    $d tag configure meta -font TkDefaultFont
+    ui::colours $d meta -foreground dim
+    ui::colours $d missing -foreground dim
     grid $d .forum.main.thread.y -sticky news
     grid columnconfigure .forum.main.thread 0 -weight 1
     grid rowconfigure .forum.main.thread 0 -weight 1
@@ -487,7 +488,8 @@ proc tkforum::compose {{mode new} {hash ""}} {
         default { set about "" }
     }
     if {$about ne ""} {
-        ttk::label $f.to -text $about -foreground gray35
+        ttk::label $f.to -text $about
+        ui::colours $f.to {} -foreground dim
         grid $f.to - -sticky w -pady {0 6}
     }
     if {$mode eq "delete"} {
@@ -522,7 +524,8 @@ proc tkforum::compose {{mode new} {hash ""}} {
     ttk::frame $f.login
     if {$remote eq ""} {
         # (No server: here, as the default user.)
-        ttk::label $f.login.lu -text "As $who, in this repository" -foreground gray35
+        ttk::label $f.login.lu -text "As $who, in this repository"
+        ui::colours $f.login.lu {} -foreground dim
         pack $f.login.lu -side left
     } else {
         ttk::label $f.login.lu -text "[expr {$mode eq "delete" ? "On" : "Post to"}] $remote as"

@@ -49,7 +49,8 @@ proc tktimeline::pull {{kind pull}} {
     ttk::label $w.f.l -text [dict get {pull "Pull from:" push "Push to:" sync "Sync with:"} $kind]
     ttk::combobox $w.f.r -state readonly -textvariable tktimeline::pullOpt(remote) \
         -values [lmap r $remotes { lindex $r 0 }] -width 20
-    ttk::label $w.f.url -foreground gray40
+    ttk::label $w.f.url
+    ui::colours $w.f.url {} -foreground dim
     set update [list ::apply {{w remotes} {
         foreach r $remotes {
             if {[lindex $r 0] eq $::tktimeline::pullOpt(remote)} {
@@ -64,7 +65,8 @@ proc tktimeline::pull {{kind pull}} {
         push { set into "from [file tail $repo].  Nothing is pulled; what goes is shown first." }
         sync { set into "and [file tail $repo], both ways.  What goes is shown first." }
     }
-    ttk::label $w.f.into -text $into -foreground gray40
+    ttk::label $w.f.into -text $into
+    ui::colours $w.f.into {} -foreground dim
     ttk::checkbutton $w.f.private -text "Private branches too" -variable tktimeline::pullOpt(private)
     ttk::checkbutton $w.f.all -text [dict get {pull "From all the remotes" push "To all the remotes"
         sync "With all the remotes"} $kind] -variable tktimeline::pullOpt(all)
@@ -78,7 +80,8 @@ proc tktimeline::pull {{kind pull}} {
         -variable tktimeline::pullOpt(unversioned)
     ttk::label $w.f.al -text "HTTP authentication:"
     ttk::entry $w.f.a -textvariable tktimeline::pullOpt(auth) -width 30 -show *
-    ttk::label $w.f.an -text "user:password, if the web server asks for it" -foreground gray40
+    ttk::label $w.f.an -text "user:password, if the web server asks for it"
+    ui::colours $w.f.an {} -foreground dim
     text $w.f.out -width 80 -height 8 -font TkFixedFont -state disabled -wrap none
     ttk::frame $w.f.b
     ttk::button $w.f.b.ok -text $title -default active -command tktimeline::startPull
@@ -177,7 +180,7 @@ proc tktimeline::pullOutput {} {
         if {$failed} {
             $w.f.out configure -state normal
             $w.f.out insert end "\n[regsub {\n?child process exited abnormally$} $msg {}]" error
-            $w.f.out tag configure error -foreground red3
+            ui::colours $w.f.out error -foreground error
             $w.f.out configure -state disabled
         }
     }

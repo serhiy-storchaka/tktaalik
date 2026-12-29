@@ -82,7 +82,8 @@ proc tktsearch::replyBox {d uuid} {
         set note "Comments need a user: this repository has no default user"
         $f.add state disabled
     }
-    ttk::label $f.note -text $note -foreground gray35
+    ttk::label $f.note -text $note
+    ui::colours $f.note {} -foreground dim
     pack $f.add -side left
     pack $f.note -side left -padx {8 0}
     fitReply $d
@@ -114,7 +115,8 @@ proc tktsearch::commentDialog {uuid} {
     if {![::tickets::canWrite icomment]} { lappend opts -fixed "Fossil wiki" }
     formattext::create $w.f.editor {*}$opts
     ttk::frame $w.f.b
-    ttk::label $w.f.b.who -text "As $::tickets::me; nothing is pushed." -foreground gray35
+    ttk::label $w.f.b.who -text "As $::tickets::me; nothing is pushed."
+    ui::colours $w.f.b.who {} -foreground dim
     ttk::button $w.f.b.post -text Post -default active -command [list tktsearch::postComment $uuid]
     ttk::button $w.f.b.cancel -text Cancel -command tktsearch::closeComment
     pack $w.f.b.who -side left
@@ -462,7 +464,8 @@ proc tktsearch::closeTicket {uuid} {
     }
     formText $f 2 "Comment\n(optional)"
     ttk::frame $f.buttons
-    ttk::label $f.buttons.who -text "As $::tickets::me; nothing is pushed." -foreground gray35
+    ttk::label $f.buttons.who -text "As $::tickets::me; nothing is pushed."
+    ui::colours $f.buttons.who {} -foreground dim
     ttk::button $f.buttons.close -text Close -default active \
         -command [list tktsearch::closeDone $uuid $status $closedStatus]
     ttk::button $f.buttons.cancel -text Cancel -command [list destroy $w]
@@ -611,9 +614,10 @@ proc tktsearch::startFix {uuid} {
     variable fixSuggested $fixBranch
     trace add variable ::tktsearch::fixBranch write tktsearch::fixDirFollows
     bind $f <Destroy> {trace remove variable ::tktsearch::fixBranch write tktsearch::fixDirFollows}
-    ttk::label $f.note -foreground gray35 -wraplength 560 -justify left -text "Then the Commit\
+    ttk::label $f.note -wraplength 560 -justify left -text "Then the Commit\
         tab gets the new branch and the comment, for the first commit of the fix.  Nothing is\
         committed or pushed."
+    ui::colours $f.note {} -foreground dim
     grid $f.note - -sticky w -pady {8 0}
     ttk::frame $f.b
     ttk::button $f.b.start -text Start -default active -command [list tktsearch::startFixDone $uuid]

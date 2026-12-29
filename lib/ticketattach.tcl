@@ -22,12 +22,13 @@ proc tktsearch::buildAttachments {f} {
         $tv column $col -width [expr {$chars * $char}] -anchor $anchor \
             -stretch [expr {$col eq "comment"}]
     }
-    $tv tag configure missing -foreground gray50
+    ui::colours $tv missing -foreground faint
     # (The hint and the button below both columns: not in the
     # scrollbar's, which would widen it.)
     ttk::frame $f.bar
-    ttk::label $f.bar.hint -foreground gray40 -padding {4 2} \
+    ttk::label $f.bar.hint -padding {4 2} \
         -text "Double-click to view; right-click to save, or apply a patch to the checkout."
+    ui::colours $f.bar.hint {} -foreground dim
     ttk::button $f.bar.attach -text "Attach\u2026" -command {tktsearch::attachFiles $tktsearch::shownTicket}
     icons::tooltip $f.bar.attach "Attach files to the ticket (as the default user; nothing is pushed)"
     pack $f.bar.attach -side right -padx 4 -pady 2

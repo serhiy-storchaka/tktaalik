@@ -310,10 +310,11 @@ proc tksettings::build {} {
         -yscrollcommand {.settings.main.details.y set}
     ttk::scrollbar .settings.main.details.y -command [list $d yview]
     $d tag configure title -font TkHeadingFont -spacing3 4
-    $d tag configure label -foreground gray40
-    $d tag configure meta -foreground gray40
+    ui::colours $d label -foreground dim
+    ui::colours $d meta -foreground dim
     $d tag configure value -font TkFixedFont
-    $d tag configure help -font TkFixedFont -foreground gray25
+    $d tag configure help -font TkFixedFont
+    ui::colours $d help -foreground dim
     set e .settings.main.details.edit
     ttk::frame $e -padding {0 6 0 0}
     ttk::frame $e.h

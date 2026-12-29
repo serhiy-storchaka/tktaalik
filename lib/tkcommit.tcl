@@ -852,8 +852,8 @@ proc tkcommit::build {} {
     .commit.main.files.t column path -width [expr {$char * 30}] -stretch 1
     .commit.main.files.t heading stat -text Lines -anchor w
     .commit.main.files.t column stat -width [expr {$char * 14}] -stretch 0
-    foreach {tag colour} {missing red3 extra gray45 conflict red3} {
-        .commit.main.files.t tag configure $tag -foreground $colour
+    foreach {tag colour} {missing error extra dim conflict error} {
+        ui::colours .commit.main.files.t $tag -foreground $colour
     }
     grid .commit.main.files.t .commit.main.files.y -sticky news
     # (Ctrl+C: the paths of the files selected.)
@@ -871,25 +871,27 @@ proc tkcommit::build {} {
     grid columnconfigure .commit.main.diff 0 -weight 1
     grid rowconfigure .commit.main.diff 0 -weight 1
     set d .commit.main.diff.text
-    $d tag configure added -foreground darkgreen -background #e6ffec
-    $d tag configure removed -foreground darkred -background #ffebe9
-    $d tag configure hunk -foreground blue4
-    $d tag configure meta -foreground gray45
+    ui::colours $d added -foreground good -background addedbg
+    ui::colours $d removed -foreground bad -background removedbg
+    ui::colours $d hunk -foreground heading
+    ui::colours $d meta -foreground dim
     $d tag configure heading -font TkHeadingFont
     # A hunk not ticked: greyed, over the colours of its lines.
-    $d tag configure off -foreground gray60 -background [$d cget -background]
+    ui::colours $d off -foreground faint -background @background
     # The boxes and the marks to split are for clicking, and look it: larger
     # than the text, in the colour of links, lit under the pointer.
     if {"TktaalikHunkMark" ni [font names]} {
         font create TktaalikHunkMark {*}[font actual TkTextFont]
         font configure TktaalikHunkMark -size [expr {round([font actual TkTextFont -size] * 1.5)}]
     }
-    $d tag configure box -font TktaalikHunkMark -foreground #0b57d0
+    $d tag configure box -font TktaalikHunkMark
+    ui::colours $d box -foreground link
     $d tag bind box <ButtonPress-1> {tkcommit::toggleAt @%x,%y; icons::tipHide; break}
     # A hunk of several runs of changes: split into them (each a box).
-    $d tag configure split -font TkTextFont -foreground #0b57d0 -underline 1
+    $d tag configure split -font TkTextFont -underline 1
+    ui::colours $d split -foreground link
     $d tag configure splitmark -font TktaalikHunkMark
-    $d tag configure markhover -background #d3e3fd
+    ui::colours $d markhover -background hoverbg
     $d tag bind split <ButtonPress-1> {tkcommit::splitAt @%x,%y; icons::tipHide; break}
     $d tag bind split <Enter> {tkcommit::markEnter split @%x,%y %X %Y}
     $d tag bind split <Leave> tkcommit::markLeave
@@ -935,7 +937,8 @@ proc tkcommit::build {} {
     pack .commit.bottom.opts.dot .commit.bottom.opts.unchanged .commit.bottom.opts.warn \
         .commit.bottom.opts.more -side left -padx {12 0}
     buildMore .commit.bottom.more
-    ttk::label .commit.bottom.note -foreground red3
+    ttk::label .commit.bottom.note
+    ui::colours .commit.bottom.note {} -foreground error
     ttk::frame .commit.bottom.buttons
     foreach {name label command} {
         refresh  Refresh              tkcommit::refresh

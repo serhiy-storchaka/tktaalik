@@ -57,7 +57,8 @@ proc tagwrite::confirm {title message text args} {
     ttk::scrollbar $w.y -command [list $w.t yview]
     $w.t insert end [string trim $text]
     $w.t configure -state disabled
-    ttk::label $w.note -text $note -foreground gray40 -wraplength 600 -justify left
+    ttk::label $w.note -text $note -wraplength 600 -justify left
+    ui::colours $w.note {} -foreground dim
     grid $w.msg - -sticky w -pady {0 6}
     grid $w.t $w.y -sticky news
     grid $w.note - -sticky w -pady {6 0}
@@ -123,8 +124,9 @@ proc tagwrite::addTag {repo checkin {name ""} {done ""}} {
         -variable tagwrite::f(propagate)
     ttk::checkbutton $w.r -text "Raw name: a property (bgcolor, closed...), not a symbolic tag" \
         -variable tagwrite::f(raw)
-    ttk::label $w.note -foreground gray40 -justify left -text "The check-in: a hash, a tag\
+    ttk::label $w.note -justify left -text "The check-in: a hash, a tag\
         or a branch name (its newest check-in), a date."
+    ui::colours $w.note {} -foreground dim
     grid $w.cl $w.c -sticky w -pady 2
     grid $w.nl $w.n -sticky w -pady 2
     grid $w.vl $w.v -sticky w -pady 2
@@ -294,7 +296,8 @@ proc tagwrite::amend {repo rid {done ""}} {
     ttk::entry $w.d -textvariable tagwrite::f(date) -width 30
     ttk::label $w.brl -text "Branch:"
     ttk::entry $w.br -textvariable tagwrite::f(branch) -width 30
-    ttk::label $w.brn -foreground gray40 -text "(renamed from here on)"
+    ttk::label $w.brn -text "(renamed from here on)"
+    ui::colours $w.brn {} -foreground dim
     foreach {key label} {bgcolor "Colour:" branchcolor "Branch colour:"} {
         ttk::label $w.${key}l -text $label
         ttk::frame $w.$key
@@ -443,8 +446,9 @@ proc tagwrite::reparent {repo checkin {done ""}} {
         It is a tag (\"parent\") on the check-in; cancelling it undoes this."
     ttk::label $w.pl -text "Parents:"
     ttk::entry $w.p -textvariable tagwrite::f(parents) -width 50
-    ttk::label $w.note -foreground gray40 -text "Hashes, the primary parent first, then\
+    ttk::label $w.note -text "Hashes, the primary parent first, then\
         the merged ones."
+    ui::colours $w.note {} -foreground dim
     grid $w.warn - -sticky w -pady {0 8}
     grid $w.pl $w.p -sticky w -pady 2
     grid $w.note - -sticky w

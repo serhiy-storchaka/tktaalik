@@ -465,7 +465,7 @@ proc tktimeline::search {{remember 0}} {
     if {[dict size $bisect]} { append status "  \u00b7  [bisectSummary]" }
     variable repo
     append status "  \u00b7  $repo"
-    .timeline.status configure -foreground ""
+    ui::colours .timeline.status {} -foreground ""
     if {$total > [llength $result]} {
         pack .timeline.more -in .timeline.bottom -side right
     } else {
@@ -591,7 +591,7 @@ proc tktimeline::more {} {
 proc tktimeline::showError {msg} {
     variable status
     set status "Search: $msg"
-    .timeline.status configure -foreground red3
+    ui::colours .timeline.status {} -foreground error
 }
 
 proc tktimeline::addTerm {key value neg} {
@@ -1255,13 +1255,13 @@ proc tktimeline::build {} {
     grid .timeline.main.list.x -sticky ew
     grid columnconfigure .timeline.main.list 0 -weight 1
     grid rowconfigure .timeline.main.list 0 -weight 1
-    $t tag configure unsent -foreground #a05000
-    $t tag configure private -foreground #6a3d9a \
-        -font [linsert [font actual TkDefaultFont] end -slant italic]
+    ui::colours $t unsent -foreground unsent
+    $t tag configure private -font [linsert [font actual TkDefaultFont] end -slant italic]
+    ui::colours $t private -foreground private
     $t tag configure current -font [linsert [font actual TkDefaultFont] end -weight bold]
-    $t tag configure bisect-good -background #d8f0d8
-    $t tag configure bisect-bad -background #f6d6d6
-    $t tag configure bisect-skip -background #e4e4e4
+    ui::colours $t bisect-good -background goodbg
+    ui::colours $t bisect-bad -background badbg
+    ui::colours $t bisect-skip -background shade2
 
     ttk::frame .timeline.main.details
     ttk::frame .timeline.main.details.buttons -padding {4 4 4 0}
@@ -1275,18 +1275,18 @@ proc tktimeline::build {} {
     set d .timeline.main.details.text
     set size [font actual TkHeadingFont -size]
     $d tag configure title -font [linsert [font actual TkHeadingFont] end -size [expr {round($size * 1.2)}]]
-    $d tag configure meta -foreground gray40
-    $d tag configure label -foreground gray40
-    $d tag configure unsent -foreground #a05000
-    $d tag configure private -foreground #6a3d9a
+    ui::colours $d meta -foreground dim
+    ui::colours $d label -foreground dim
+    ui::colours $d unsent -foreground unsent
+    ui::colours $d private -foreground private
     $d tag configure comment -font TkFixedFont
     # The check-ins related to the one shown (relations): links.
-    $d tag configure link -foreground #0b57d0
+    ui::colours $d link -foreground link
     $d tag bind link <Enter> [list $d configure -cursor hand2]
     $d tag bind link <Leave> [list $d configure -cursor ""]
-    $d tag configure added -foreground darkgreen
-    $d tag configure deleted -foreground darkred
-    $d tag configure changed -foreground gray40
+    ui::colours $d added -foreground good
+    ui::colours $d deleted -foreground bad
+    ui::colours $d changed -foreground dim
     charts::statTags $d
     .timeline.main add .timeline.main.list -weight 3
     .timeline.main add .timeline.main.details -weight 2

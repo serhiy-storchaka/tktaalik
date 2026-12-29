@@ -59,9 +59,10 @@ dependencies beyond Tcl/Tk and the `fossil` executable.
   `open |fossil` of its own) and makes its dialogs only through `ui::`
   (`confirm`, `ask`, `askCancel`, `errorBox`, `infoBox`, `copy`, `openServer`, `dialog`,
   `buttons`, `form` with `-preview` and `-help`, `later`, `setText`,
-  `textWindow`, `busy` and `busyHold`/`busyRelease` while waiting; no
-  `tk_messageBox`, `clipboard`, modal loop or `. configure -cursor watch`
-  of its own).  The API is listed at the top of each file.  The tabs' short
+  `textWindow`, `busy` and `busyHold`/`busyRelease` while waiting,
+  `colours` and `colour` for every colour; no
+  `tk_messageBox`, `clipboard`, modal loop, `. configure -cursor watch`
+  or colour of its own).  The API is listed at the top of each file.  The tabs' short
   procs that call it with their own context (`inCheckout` with the tab's
   checkout, `sql` with its repository, `openUrl`, a `confirm` with the
   tab's title) are fine; a proc that only passes its arguments on is not:
@@ -81,6 +82,19 @@ dependencies beyond Tcl/Tk and the `fossil` executable.
   Where they differ, branch on `package vsatisfies [package provide Tk] 9`
   (examples: images in table cells are Tk 9 only, Tk 8.6 shows emoji; the
   mouse side buttons are bound differently, see `tktaalik::sideButtons`).
+- **Colours by name, light and dark.**  A colour of a text's tag, a
+  table's tag, a label or a status line is set with `ui::colours W TAG
+  OPTION NAME` (TAG "" for W itself), what is drawn (charts, images) with
+  `ui::colour NAME W` and `ui::whenColours`; never a colour of its own.
+  The names have a light and a dark colour (`ui::palette`), the shades
+  (`dim`, `faint`, `shade`...) are mixed from W's own text and background,
+  and all are set again when the theme or the appearance changes: Tk 9.2
+  follows the desktop's dark mode on X11 and Wayland (and keeps the
+  default theme there: clam does not follow), macOS its own.  A tag with
+  a background needs a text colour that can be read on it in both.  Icons
+  drawn in dark lines get light ones (`NAME-dark-SIZE.png`, by
+  `tools/make-icons.py`).  `tests/appearance.tcl` checks the contrast of
+  every one, light, dark and light again.
 - **X11 is not the only Unix.**  A Tk built for Wayland says `wayland`
   for `tk windowingsystem`: test for `win32` and `aqua`, not for `x11`.
   There positions (`winfo rootx`, `%X`) count from each toplevel, and a
@@ -202,8 +216,11 @@ that hangs sooner.
 - Never run Tk tests on the user's display: their mouse and keyboard
   disturb them, and synthetic input on a real (Xwayland) display can
   trigger system prompts.  `run.sh` uses `xvfb-run` (or `wl-run.sh`), with
-  the private D-Bus session inside it: services that a session starts get
-  its display, and must not get the user's.
+  the private D-Bus session inside it, which starts no services
+  (`tests/dbus-session.conf`), and without `WAYLAND_DISPLAY`: services a
+  session starts get its display, and must not get the user's (KDE's
+  portal did, for Tk 9.2).  `common.tcl` keeps Tk 9.2 from asking the
+  desktop's portal: the tests are the same on every desktop.
 - Read real repositories only with read-only commands (`fossil sql
   --readonly`, `fossil cat`, `fossil diff`).  Anything that writes is
   tested on a scratch copy.

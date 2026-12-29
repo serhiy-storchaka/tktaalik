@@ -17,7 +17,7 @@ proc rows {q} {
     set tktimeline::query $q
     tktimeline::search
     after cancel tktimeline::search
-    if {[.timeline.status cget -foreground] eq "red3"} { return [list error $tktimeline::status] }
+    if {[.timeline.status cget -foreground] eq [ui::colour error]} { return [list error $tktimeline::status] }
     .timeline.main.list.t children {}
 }
 set current [lindex [fossil::checkoutSql $W/co "SELECT value FROM vvar WHERE name='checkout'"] 0 0]

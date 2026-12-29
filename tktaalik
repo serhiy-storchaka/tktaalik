@@ -402,8 +402,9 @@ proc tktaalik::about {} {
     ttk::label $f.used -justify center -text "$tcltk ([tk windowingsystem])\nFossil [fossilVersion]"
     ttk::label $f.copy -justify center \
         -text "Copyright \u00a9 2026 Serhiy Storchaka\nBSD 2-Clause License"
-    ttk::label $f.url -text $url -foreground #0b57d0 -cursor hand2 \
+    ttk::label $f.url -text $url -cursor hand2 \
         -font [list {*}[font actual TkDefaultFont] -underline 1]
+    ui::colours $f.url {} -foreground link
     bind $f.url <Button-1> [list fossil::browse $url]
     foreach w {icon name what used copy url} {
         pack $f.$w -pady {0 6} -padx 8
@@ -721,8 +722,11 @@ proc tktaalik::textKeys {} {
 
 proc tktaalik::buildWindow {} {
     variable tabs
-    # (Clam on X11 and Wayland: their default theme is Tk's plain one.)
-    if {[tk windowingsystem] ni {win32 aqua} && "clam" in [ttk::style theme names]} {
+    # (Clam on X11 and Wayland: their default theme is Tk's plain one.  Not
+    # where Tk follows the desktop's light or dark appearance there (9.2):
+    # its default theme does, clam does not.)
+    if {[tk windowingsystem] ni {win32 aqua} && "clam" in [ttk::style theme names]
+            && [catch {tk appearance}]} {
         ttk::style theme use clam
     }
     # Rows as high as the text: the theme's row height does not follow the

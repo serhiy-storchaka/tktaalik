@@ -103,7 +103,7 @@ proc tktsearch::search {} {
     set q $query
 
     set busy [ui::busyHold]
-    .tickets.status configure -foreground ""
+    ui::colours .tickets.status {} -foreground ""
     try {
         set where [::tickets::buildQuery $q 1]
         set base [::tickets::stripState $q]
@@ -151,7 +151,7 @@ proc tktsearch::search {} {
 proc tktsearch::showError {msg} {
     variable status
     set status $msg
-    .tickets.status configure -foreground red3
+    ui::colours .tickets.status {} -foreground error
     bell
 }
 
@@ -494,7 +494,8 @@ proc tktsearch::saveSearch {} {
     set saveName $q
     ttk::label $f.l -text "Name:"
     ttk::entry $f.e -textvariable tktsearch::saveName -width 40
-    ttk::label $f.q -text "Search: $q" -foreground gray35
+    ttk::label $f.q -text "Search: $q"
+    ui::colours $f.q {} -foreground dim
     ttk::frame $f.b
     ttk::button $f.b.ok -text Save -default active -command {set tktsearch::answer 1}
     ttk::button $f.b.cancel -text Cancel -command {set tktsearch::answer 0}
@@ -581,23 +582,23 @@ proc tktsearch::build {} {
     grid .tickets.main.list.x -sticky ew
     grid columnconfigure .tickets.main.list 0 -weight 1
     grid rowconfigure .tickets.main.list 0 -weight 1
-    .tickets.main.list.t tag configure inactive -foreground gray45
-    .tickets.main.list.t tag configure unsubmitted -foreground gray45
+    ui::colours .tickets.main.list.t inactive -foreground dim
+    ui::colours .tickets.main.list.t unsubmitted -foreground dim
 
     # The details: a header with the fields, above tabs for the comments,
     # the check-ins and the attachments.
     ttk::frame .tickets.main.details
     set h .tickets.main.details.head
     text $h -wrap word -height 2 -padx 8 -pady 4 -font TkTextFont -state disabled \
-        -borderwidth 0 -highlightthickness 0 -cursor "" \
-        -background [ttk::style lookup TFrame -background]
+        -borderwidth 0 -highlightthickness 0 -cursor ""
+    ui::colours $h {} -background @frame -foreground @frameText
     # Sizes follow the fonts (negative sizes are pixels).
     $h tag configure title -font TkHeadingFont -spacing3 2
     $h tag configure fields -spacing3 1
-    $h tag configure meta -foreground gray40
-    $h tag configure label -foreground gray40
+    ui::colours $h meta -foreground dim
+    ui::colours $h label -foreground dim
     # The values: links to the tickets with them (the hand over them).
-    $h tag configure fieldlink -foreground #0b57d0
+    ui::colours $h fieldlink -foreground link
     $h tag bind fieldlink <Enter> [list $h configure -cursor hand2]
     $h tag bind fieldlink <Leave> [list $h configure -cursor ""]
     ttk::style configure Small.TButton -padding {8 0} -width 0
@@ -624,15 +625,15 @@ proc tktsearch::build {} {
     bind $h <Configure> tktsearch::fitHead
     # The panels: a darker header line above a lighter body, with the margins
     # in the panel's colour inside and the window's colour on the right.
-    set bg [$d cget -background]
     set pad [font measure TkDefaultFont 0]
     set line [font metrics TkDefaultFont -linespace]
-    foreach {tag colour} {cardhead gray86 cardbody gray97} {
-        $d tag configure $tag -background $colour -lmargincolor $colour \
-            -lmargin1 $pad -lmargin2 $pad -rmargin $pad -rmargincolor $bg
+    foreach tag {cardhead cardbody} {
+        $d tag configure $tag -lmargin1 $pad -lmargin2 $pad -rmargin $pad
+        ui::colours $d $tag -background $tag -lmargincolor $tag -rmargincolor @background
     }
     $d tag configure cardhead -font TkHeadingFont -spacing1 3 -spacing3 3
-    $d tag configure cardheadmeta -font TkDefaultFont -foreground gray35
+    $d tag configure cardheadmeta -font TkDefaultFont
+    ui::colours $d cardheadmeta -foreground dim
     $d tag configure cardbody -font TkFixedFont
     $d tag configure cardfirst -spacing1 [expr {$line / 3}]
     $d tag configure cardlast -spacing3 [expr {$line / 3}]

@@ -65,7 +65,7 @@ check "conflicts: [marked conflict]" {[marked conflict] eq {a.txt f.txt}}
 check "the names in the tooltip: [list [bind $line <Enter>]]" {[string match "*Conflicts:\n  a.txt\n  f.txt\nChanged on one side, deleted on the other:\n  d.txt*" [bind $line <Enter>]]}
 check "changed and deleted: [marked warn]" {[marked warn] eq {d.txt}}
 check "the line: [$line cget -text]" {[$line cget -text] eq "2 files conflict with the tip of trunk (red); 1 file changed on one side, deleted on the other (orange)"
-    && [$line cget -foreground] eq "red3"}
+    && [$line cget -foreground] eq [ui::colour error]}
 check "as Fossil's dry run: [list $dry]" {[regexp {MERGE[^\n]*a\.txt[^\n]*\n\*{5} 1 merge conflict} $dry]
     && [regexp {\*{5} 1 merge conflict in f\.txt|no common ancestor for f\.txt} $dry]
     && ![regexp {conflict in c\.txt} $dry]}

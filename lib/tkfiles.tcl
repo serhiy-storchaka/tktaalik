@@ -96,7 +96,7 @@ proc tkfiles::showVersion {} {
     set h [resolve [string trim $version]]
     if {$h eq ""} {
         set status "No check-in \"$version\"."
-        .files.status configure -foreground red3
+        ui::colours .files.status {} -foreground error
         return
     }
     set hash $h
@@ -113,10 +113,10 @@ proc tkfiles::showVersion {} {
     if {[catch {sql "SELECT [fossil::outcol filename] FROM files_of_checkin([fossil::sqlstr $hash])
             ORDER BY filename"} rows]} {
         set status "Cannot read the files: $rows"
-        .files.status configure -foreground red3
+        ui::colours .files.status {} -foreground error
         return
     }
-    .files.status configure -foreground ""
+    ui::colours .files.status {} -foreground ""
     set files [lmap row $rows { lindex $row 0 }]
     set ageJob [fossil::start -encoding utf-8 -onDone [list tkfiles::agesRead $hash] \
         ls --age -v -R $repo -r $hash]
@@ -133,7 +133,7 @@ proc tkfiles::agesRead {forHash code out stopped msg} {
     set ageJob ""
     if {$code} {
         set status "fossil ls failed: $out"
-        .files.status configure -foreground red3
+        ui::colours .files.status {} -foreground error
         return
     }
     foreach line [split [string trim $out] \n] {
@@ -595,8 +595,9 @@ proc tkfiles::archive {} {
     ttk::entry $w.f.include -textvariable tkfiles::arch(include) -width 40
     ttk::label $w.f.lx -text "Without files:"
     ttk::entry $w.f.exclude -textvariable tkfiles::arch(exclude) -width 40
-    ttk::label $w.f.hint -foreground gray35 \
+    ttk::label $w.f.hint \
         -text "Patterns separated by commas, like doc/*,*.md; empty: all files."
+    ui::colours $w.f.hint {} -foreground dim
     ttk::frame $w.f.b
     ttk::button $w.f.b.ok -text "Save\u2026" -default active -command {set tkfiles::arch(done) ok}
     ttk::button $w.f.b.cancel -text Cancel -command {set tkfiles::arch(done) cancel}
@@ -1238,7 +1239,7 @@ proc tkfiles::build {} {
     grid .files.main.tree.t .files.main.tree.y -sticky news
     grid columnconfigure .files.main.tree 0 -weight 1
     grid rowconfigure .files.main.tree 0 -weight 1
-    .files.main.tree.t tag configure dir -foreground gray30
+    ui::colours .files.main.tree.t dir -foreground dim
 
     ttk::frame .files.main.right
     ttk::frame .files.main.right.top
@@ -1283,9 +1284,9 @@ proc tkfiles::build {} {
         grid $f.x -sticky ew
         grid columnconfigure $f 0 -weight 1
         grid rowconfigure $f 0 -weight 1
-        $f.t tag configure lineno -foreground gray55
-        $f.t tag configure meta -foreground gray40
-        $f.t tag configure shade1 -background gray95
+        ui::colours $f.t lineno -foreground faint
+        ui::colours $f.t meta -foreground dim
+        ui::colours $f.t shade1 -background shade
         # The selection over the shading: tags made later are above it.
         $f.t tag raise sel
     }
@@ -1338,7 +1339,7 @@ proc tkfiles::build {} {
         $g.t column $col -width [expr {$width * $char}] -stretch [expr {$col eq "text"}]
     }
     $g.t tag configure line -font TkFixedFont
-    $g.t tag configure error -foreground red3
+    ui::colours $g.t error -foreground error
     ttk::label $g.status -padding {4 2} -anchor w
     grid $g.top - -sticky ew
     grid $g.t $g.y -sticky news

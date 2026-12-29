@@ -515,8 +515,9 @@ proc tktsearch::buildHistory {f} {
         -yscrollcommand [list $f.y set]
     ttk::scrollbar $f.y -command [list $d yview]
     $d tag configure head -font TkHeadingFont -spacing1 6 -spacing3 2
-    $d tag configure meta -font TkDefaultFont -foreground gray35
-    $d tag configure field -foreground gray35
+    $d tag configure meta -font TkDefaultFont
+    ui::colours $d meta -foreground dim
+    ui::colours $d field -foreground dim
     $d tag configure value -lmargin1 12 -lmargin2 24
     grid $d $f.y -sticky news
     grid columnconfigure $f 0 -weight 1

@@ -127,6 +127,18 @@ It starts on the tab used last
 (the Tickets tab the first time,
 or if the last one needs a checkout and there is none).
 
+### Light and dark
+
+Tktaalik takes its colours from Tk,
+and its own ones (links, diffs, the panels of comments, charts) go with them.
+With Tk 9.2 on Linux and other Unix desktops
+it follows the desktop's light or dark appearance,
+also when it changes while Tktaalik runs;
+on macOS Tk follows the system's.
+With an older Tk on Unix,
+the text and lists take the colours of the X resources (`~/.Xdefaults`),
+but the buttons, tabs and tables stay in the light theme.
+
 ### Environment variables
 
 | Variable | What it does |

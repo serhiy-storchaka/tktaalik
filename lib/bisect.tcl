@@ -75,7 +75,8 @@ proc tktimeline::bisectShow {title text {failed 0}} {
         grid columnconfigure $w.f 0 -weight 1
         grid rowconfigure $w.f 2 -weight 1
     }
-    $w.f.title configure -text $title -foreground [expr {$failed ? "red3" : ""}]
+    $w.f.title configure -text $title
+    ui::colours $w.f.title {} -foreground [if {$failed} {string cat error}]
     $w.f.t configure -state normal
     $w.f.t delete 1.0 end
     $w.f.t insert end [string trim $text]
@@ -127,7 +128,7 @@ proc tktimeline::bisectStrip {} {
     }
     charts::grid $w -title "[llength $entries] check-ins from the good to the bad one, $untested not tested" \
         -rows {""} -columns $columns -cells $cells -command tktimeline::bisectSelect \
-        -colormap {good #3fb950 bad #f47067 skipped #bdbdbd "not tested" #ebedf0 checkout #0072b2}
+        -colormap {good #3fb950 bad #f47067 skipped #bdbdbd "not tested" empty checkout #0072b2}
 }
 
 # A check-in of the strip: selected in the list if it is there.
@@ -259,8 +260,8 @@ proc tktimeline::bisectOutput {command} {
     set failed [catch {close $bisectChan}]
     set bisectChan ""
     destroy $w.f.b.stop
-    $w.f.title configure -text "fossil bisect run $command[expr {$failed ? " (failed)" : ""}]" \
-        -foreground [expr {$failed ? "red3" : ""}]
+    $w.f.title configure -text "fossil bisect run $command[expr {$failed ? " (failed)" : ""}]"
+    ui::colours $w.f.title {} -foreground [if {$failed} {string cat error}]
     changedHere
 }
 

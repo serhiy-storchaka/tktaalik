@@ -351,8 +351,9 @@ proc tkbranches::mergeIn {kind what done {versions {}}} {
     ttk::entry $o.baseline -textvariable tkbranches::mergeOpt(baseline) -width 30
     ttk::label $o.lbin -text "Binary files:"
     ttk::entry $o.binary -textvariable tkbranches::mergeOpt(binary) -width 30
-    ttk::label $o.hint -foreground gray40 -text "Baseline: merge only the changes since this\
+    ttk::label $o.hint -text "Baseline: merge only the changes since this\
         check-in (--baseline).  Binary files: globs to treat as binary (--binary)."
+    ui::colours $o.hint {} -foreground dim
     grid $o.keep - -sticky w
     grid $o.force - -sticky w
     grid $o.lb $o.baseline -sticky w -pady {4 0}
@@ -1097,8 +1098,9 @@ proc tkbranches::finish {name} {
     # Not merged yet into the first target: said, not forbidden.
     set first [lindex $targets 0]
     if {$first ne "" && $first ne $name && [dict get $b merged $first] != 2} {
-        ttk::label $f.warn -foreground red3 -wraplength 560 -justify left -text "The last check-in of\
+        ttk::label $f.warn -wraplength 560 -justify left -text "The last check-in of\
             $name is not merged into [targetHeading $first] yet."
+        ui::colours $f.warn {} -foreground error
         grid $f.warn -row [incr row] -sticky w -pady {0 6}
     }
     set n 0
@@ -1518,19 +1520,21 @@ proc tkbranches::conflictsDone {} {
         set tip {}
         if {[llength $conflict]} { lappend tip "Conflicts:\n  [join $conflict "\n  "]" }
         if {[llength $warn]} { lappend tip "Changed on one side, deleted on the other:\n  [join $warn "\n  "]" }
-        showConflicts [join $parts "; "] [expr {[llength $conflict] ? "red3" : "darkorange3"}] \
+        showConflicts [join $parts "; "] [expr {[llength $conflict] ? "error" : "warn"}] \
             [join $tip \n]
     } else {
-        showConflicts "No conflicts with the tip of $other" darkgreen
+        showConflicts "No conflicts with the tip of $other" good
     }
     stopConflicts 0
 }
 
+# (COLOR: a name of ui::colours.)
 proc tkbranches::showConflicts {text {color ""} {tip ""}} {
     variable conflictsLater
     after cancel $conflictsLater
     set l .branches.main.details.nb.files.bar.conflicts
-    $l configure -text $text -foreground $color
+    $l configure -text $text
+    ui::colours $l {} -foreground $color
     if {$tip eq ""} {
         bind $l <Enter> {}
     } else {

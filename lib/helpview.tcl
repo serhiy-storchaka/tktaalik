@@ -193,7 +193,7 @@ proc help::build {} {
     raise .help.main.y
     .help.main add .help.main.toc -weight 1
     .help.main add .help.main.page -weight 4
-    $d tag configure found -background #fff3a0
+    ui::colours $d found -background markbg
     ttk::label .help.status -textvariable help::status -padding {6 2} -anchor w
     pack .help.bar -fill x
     pack .help.status -side bottom -fill x

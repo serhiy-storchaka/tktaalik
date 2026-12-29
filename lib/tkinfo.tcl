@@ -30,7 +30,7 @@ proc tkinfo::build {} {
     set tab [expr {[font measure TkDefaultFont 0] * 16}]
     $d configure -tabs [list $tab]
     $d tag configure title -font TkHeadingFont -spacing1 6 -spacing3 4
-    $d tag configure label -foreground gray40
+    ui::colours $d label -foreground dim
     $d tag configure value -lmargin2 $tab
     ttk::frame .info.b -padding 6
     ttk::button .info.b.check -text "Check integrity" -command tkinfo::check

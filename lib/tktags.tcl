@@ -100,9 +100,9 @@ proc tktags::build {} {
     grid $t .tags.main.list.y -sticky news
     grid columnconfigure .tags.main.list 0 -weight 1
     grid rowconfigure .tags.main.list 0 -weight 1
-    $t tag configure cancelled -foreground gray50
-    $t tag configure branch -foreground #1f5f9f
-    $t tag configure property -foreground #7a5a00
+    ui::colours $t cancelled -foreground faint
+    ui::colours $t branch -foreground branch
+    ui::colours $t property -foreground property
     tablecols::setup $t {
         name     {heading Tag width 34}
         kind     {heading Kind width 10}
@@ -123,10 +123,10 @@ proc tktags::build {} {
         -yscrollcommand {.tags.main.details.y set}
     ttk::scrollbar .tags.main.details.y -command [list $d yview]
     $d tag configure title -font TkHeadingFont -spacing3 4
-    $d tag configure meta -foreground gray40
+    ui::colours $d meta -foreground dim
     $d tag configure hash -font TkFixedFont
     # The branch of the check-in: a link to it in the Branches tab.
-    $d tag configure branchlink -foreground #0b57d0
+    ui::colours $d branchlink -foreground link
     $d tag bind branchlink <Enter> [list $d configure -cursor hand2]
     $d tag bind branchlink <Leave> [list $d configure -cursor ""]
     $d tag bind branchlink <ButtonRelease-1> tktags::showBranch

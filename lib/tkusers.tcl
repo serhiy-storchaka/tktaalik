@@ -79,7 +79,7 @@ proc tkusers::build {} {
     grid .users.main.list.x -sticky ew
     grid columnconfigure .users.main.list 0 -weight 1
     grid rowconfigure .users.main.list 0 -weight 1
-    $t tag configure special -foreground gray45
+    ui::colours $t special -foreground dim
     $t tag configure default -font TkHeadingFont
     # (Contact, of any length, last.)
     tablecols::setup $t {
@@ -95,9 +95,9 @@ proc tkusers::build {} {
         -yscrollcommand {.users.main.details.y set}
     ttk::scrollbar .users.main.details.y -command [list $d yview]
     $d tag configure title -font TkHeadingFont -spacing3 4
-    $d tag configure meta -foreground gray40
+    ui::colours $d meta -foreground dim
     $d tag configure letter -font TkFixedFont
-    $d tag configure inherited -foreground gray40
+    ui::colours $d inherited -foreground dim
     $d configure -tabs [list [font measure TkFixedFont 000]]
     grid $d .users.main.details.y -sticky news
     grid columnconfigure .users.main.details 0 -weight 1
@@ -346,7 +346,8 @@ proc tkusers::edit {login} {
     grid $w.f.lp $w.f.pw -sticky w -pady 2
     grid $w.f.lp2 $w.f.pw2 -sticky w -pady 2
     if {$login ne ""} {
-        ttk::label $w.f.hint -foreground gray35 -text "An empty password: unchanged."
+        ttk::label $w.f.hint -text "An empty password: unchanged."
+        ui::colours $w.f.hint {} -foreground dim
         grid x $w.f.hint -sticky w
     }
     # The capabilities: a check box each, in two columns.

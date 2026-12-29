@@ -8,13 +8,16 @@
 # The application: tktaalik (16 to 256 pixels, and tktaalik.ico).  Buttons: search, save,
 # clear, help, link, copy.  Tickets: st-* (status), pr-*
 # (priority), sv-* (severity).  Timeline: k-* (event kinds).  Attachments:
-# a-* (the kind of file).
+# a-* (the kind of file).  The icons drawn in dark lines (the buttons, the
+# check-in and branch kinds) also as NAME-dark-SIZE.png, in light lines, for
+# dark backgrounds (icons::get takes them there).
 import math, os, sys
 from PIL import Image, ImageDraw
 
 # ---------------------------------------------------------------- buttons
 
 INK = (60, 60, 60, 255)
+PAPER = (255, 255, 255, 255)    # what hides the lines behind
 ACCENT = (40, 110, 60, 255)
 def canvas(n): return Image.new('RGBA', (n*8, n*8), (0,0,0,0))
 def done(img, n): return img.resize((n, n), Image.LANCZOS)
@@ -52,7 +55,7 @@ def copy(n):
     a = S*0.56; r = S*0.08
     d.rounded_rectangle([S*0.10, S*0.10, S*0.10+a, S*0.10+a], radius=r, outline=INK, width=w)
     x0 = S*0.34
-    d.rounded_rectangle([x0, x0, x0+a, x0+a], radius=r, outline=INK, fill=(255,255,255,255), width=w)
+    d.rounded_rectangle([x0, x0, x0+a, x0+a], radius=r, outline=INK, fill=PAPER, width=w)
     return done(im, n)
 def cross(n):
     S = n*8; im = canvas(n); d = ImageDraw.Draw(im); w = max(S//8, 8)
@@ -308,6 +311,7 @@ TICKETS = ['st-open', 'st-pending', 'st-fixed', 'st-closed', 'st-duplicate',
            'sv-critical', 'sv-severe', 'sv-major', 'sv-minor', 'sv-cosmetic']
 KINDS = ['k-checkin', 'k-branch', 'k-ticket', 'k-tag', 'k-wiki', 'k-forum', 'k-technote']
 ATTACHMENTS = ['a-patch', 'a-tcl', 'a-c', 'a-text', 'a-image', 'a-binary']
+DARK_TOO = list(BUTTONS) + ['k-checkin', 'k-branch']
 SIZES = (16, 24, 32)
 APP_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
@@ -331,6 +335,12 @@ def main():
             img = draw(name, n)
             img.save(os.path.join(out, f'{name}-{n}.png'))
             sheet.paste(img, (i * 36 + 2, j * 36 + 2), img)
+    # The dark variants: light lines, and a dark paper.
+    global INK, PAPER, DARK
+    INK, PAPER, DARK = (225, 225, 225, 255), (70, 70, 70, 255), (200, 205, 210, 255)
+    for name in DARK_TOO:
+        for n in SIZES:
+            draw(name, n).save(os.path.join(out, f'{name}-dark-{n}.png'))
     apps = {n: app_icon(n) for n in APP_SIZES}
     for n, img in apps.items():
         img.save(os.path.join(out, f'tktaalik-{n}.png'))
@@ -340,7 +350,7 @@ def main():
                    append_images=[apps[n] for n in APP_SIZES if n != 256])
     if sys.argv[1:2] == ['--preview']:
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(sys.argv[2])
-    print(len(names) * len(SIZES) + len(APP_SIZES), 'icons and tktaalik.ico in', os.path.normpath(out))
+    print((len(names) + len(DARK_TOO)) * len(SIZES) + len(APP_SIZES), 'icons and tktaalik.ico in', os.path.normpath(out))
 
 if __name__ == '__main__':
     main()

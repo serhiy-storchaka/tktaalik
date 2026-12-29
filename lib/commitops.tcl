@@ -67,7 +67,8 @@ proc tkcommit::dialog {w title message ok {preview ""}} {
     grid $w.f.opts -sticky we -pady {6 0}
     set previewScript($w) $preview
     if {$preview ne ""} {
-        ttk::label $w.f.pl -text "What it does (dry run):" -foreground gray35
+        ttk::label $w.f.pl -text "What it does (dry run):"
+        ui::colours $w.f.pl {} -foreground dim
         ttk::frame $w.f.p
         text $w.f.p.t -width 90 -height 12 -font TkFixedFont -wrap none -state disabled \
             -yscrollcommand [list $w.f.p.y set]
@@ -382,8 +383,9 @@ proc tkcommit::globFields {w {clean 1}} {
     checkField $w dot "Include files whose names begin with a dot" tkcommit::dotfiles
     field $w ignore "Also ignore:" tkcommit::ignoreGlob
     if {$clean} { field $w clean "And these:" tkcommit::cleanGlob }
-    ttk::label $w.f.opts.globs -foreground gray35 -text "Comma-separated glob patterns,\
+    ttk::label $w.f.opts.globs -text "Comma-separated glob patterns,\
         added to those of the ignore-glob (and clean-glob) settings."
+    ui::colours $w.f.opts.globs {} -foreground dim
     grid $w.f.opts.globs - -sticky w
 }
 
@@ -548,7 +550,8 @@ proc tkcommit::cleanFiles {} {
         }
         append note .
     }
-    ttk::label $w.f.opts.note -text $note -wraplength 640 -foreground red3
+    ttk::label $w.f.opts.note -text $note -wraplength 640
+    ui::colours $w.f.opts.note {} -foreground error
     text $w.f.opts.t -width 80 -height [expr {min(20, $n)}] -font TkFixedFont
     $w.f.opts.t insert end [join [lmap item $chosen { lindex $item 0 }] \n]
     foreach dir $emptied { $w.f.opts.t insert end "\n$dir/  (becomes empty: deleted too)" }
@@ -680,8 +683,9 @@ proc tkcommit::revertFiles {{all 0}} {
     set w [dialog .commit.revert "Revert" "Revert $what: the changes are lost\
         (Undo can bring them back until the next update or commit)." Revert {}]
     field $w rev "To the version:" tkcommit::revision 30
-    ttk::label $w.f.opts.revnote -foreground gray35 -text "Empty: the check-in of the\
+    ttk::label $w.f.opts.revnote -text "Empty: the check-in of the\
         checkout; otherwise a check-in, branch or tag (only for the files named)."
+    ui::colours $w.f.opts.revnote {} -foreground dim
     grid $w.f.opts.revnote - -sticky w
     if {$list ne ""} {
         if {$all} { $w.f.opts.rev state disabled }
@@ -797,8 +801,8 @@ proc tkcommit::mergeInfo {} {
         text $w.t -width 90 -height 24 -font TkFixedFont -wrap none \
             -yscrollcommand [list $w.y set]
         ttk::scrollbar $w.y -command [list $w.t yview]
-        $w.t tag configure conflict -foreground red3
-        $w.t tag configure current -background gray90
+        ui::colours $w.t conflict -foreground error
+        ui::colours $w.t current -background shade2
         bind $w.t <1> {tkcommit::mergeLine [%W index @%x,%y]}
         bind $w.t <Double-1> {tkcommit::mergeLine [%W index @%x,%y]; tkcommit::threeWaySelected}
         bind $w.t <ButtonPress-3> {tkcommit::mergeMenu %x %y %X %Y}
@@ -1047,11 +1051,11 @@ proc tkcommit::threeWay {path} {
         ttk::label $w.f.h$i -font TkHeadingFont -anchor w
         text $w.f.t$i -font TkFixedFont -wrap none -width 30 -state normal \
             -yscrollcommand [list tkcommit::threeWayScroll $w $i]
-        $w.f.t$i tag configure chng -background #fff3c4
-        $w.f.t$i tag configure add -background #e6ffec
-        $w.f.t$i tag configure rm -background #ffebe9
-        $w.f.t$i tag configure skip -foreground gray50 -background gray95
-        $w.f.t$i tag configure none -background gray94
+        ui::colours $w.f.t$i chng -background changedbg
+        ui::colours $w.f.t$i add -background addedbg
+        ui::colours $w.f.t$i rm -background removedbg
+        ui::colours $w.f.t$i skip -foreground faint -background shade
+        ui::colours $w.f.t$i none -background shade
         grid $w.f.h$i -row 0 -column $i -sticky we
         grid $w.f.t$i -row 1 -column $i -sticky news
         grid columnconfigure $w.f $i -weight 1
@@ -1447,7 +1451,8 @@ proc tkcommit::switchKeep {} {
         when files are edited (commit or revert them first).  Undo cannot take it back:\
         switch again to the version now." Switch {}]
     field $w rev "Version:" tkcommit::revision 30
-    ttk::label $w.f.opts.now -foreground gray35 -text "Now: [lindex [split $::tkcommit::info \u00b7] 2]"
+    ttk::label $w.f.opts.now -text "Now: [lindex [split $::tkcommit::info \u00b7] 2]"
+    ui::colours $w.f.opts.now {} -foreground dim
     grid $w.f.opts.now - -sticky w
     after idle [list ui::focusIfThere $w.f.opts.rev]
     if {![waitDialog $w]} return

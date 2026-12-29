@@ -50,14 +50,13 @@ namespace eval charts {
     # Colours told apart also by those who see colours differently
     # (Okabe and Ito).
     variable palette {#0072b2 #e69f00 #009e73 #cc79a7 #56b4e9 #d55e00 #999999 #f0e442}
-    variable background white
-    variable grid #e4e4e4
-    variable hover #eef3fa
-    variable empty #ebedf0
+    # The background, the grid, a bar under the pointer, a cell of none:
+    # ui::colours chartbg, grid, hover and empty.
     font create ChartFont
     font create ChartTitleFont
 }
 ui::whenTextSize charts::RedrawAll
+ui::whenColours charts::RedrawAll
 
 # ------------------------------------------------------------- the charts
 
@@ -85,9 +84,8 @@ proc charts::Set {w options} {
 }
 
 proc charts::Make {w} {
-    variable background
-    canvas $w -highlightthickness 0 -background $background -width 300 -height 200 \
-        -borderwidth 0
+    canvas $w -highlightthickness 0 -width 300 -height 200 -borderwidth 0
+    ui::colours $w {} -background chartbg
     bind $w <Configure> [list ui::later [list charts::Draw $w] 20]
     bind $w <Destroy> [list charts::Forget $w]
     # The text size, as in the texts (lib/ui.tcl); the keys once clicked.
@@ -158,7 +156,7 @@ proc charts::Fonts {} {
 
 proc charts::DrawMessage {w text} {
     $w create text [expr {[winfo width $w] / 2}] [expr {[winfo height $w] / 2}] \
-        -text $text -font ChartFont -fill gray45 -justify center \
+        -text $text -font ChartFont -fill [ui::colour dim $w] -justify center \
         -width [expr {[winfo width $w] - 20}]
 }
 
@@ -168,7 +166,7 @@ proc charts::Title {w s} {
     set y $pad
     if {[dict get $s -title] ne ""} {
         $w create text $pad $y -text [dict get $s -title] -anchor nw -font ChartTitleFont \
-            -state disabled
+            -fill [ui::colour text $w] -state disabled
         set y [expr {$y + [font metrics ChartTitleFont -linespace] + $pad / 2}]
     }
     return $y
@@ -176,7 +174,8 @@ proc charts::Title {w s} {
 
 proc charts::DrawBars {w s} {
     variable items
-    variable grid
+    set grid [ui::colour grid $w]
+    set dim [ui::colour dim $w]
     set cats [dict get $s -categories]
     set n [llength $cats]
     set names {}; set values {}
@@ -230,7 +229,7 @@ proc charts::DrawBars {w s} {
             set x [expr {$left + $t * $scale}]
             $w create line $x $y0 $x $bottom -fill $grid -state disabled
             $w create text $x [expr {$bottom + 2}] -text [{*}$format $t] -anchor n \
-                -font ChartFont -fill gray35 -state disabled
+                -font ChartFont -fill $dim -state disabled
         }
         # (Rows thinner than a line: every other label, and value.)
         set every [expr {max(1, int(ceil($ls * 0.9 / $slot)))}]
@@ -239,7 +238,7 @@ proc charts::DrawBars {w s} {
             set labelled [expr {$i % $every == 0}]
             if {$labelled} {
                 $w create text [expr {$left - $pad / 2}] $y -anchor e -font ChartFont -state disabled \
-                    -text [Fit [lindex $cats $i] $labelWidth ChartFont [dict get $s -elide]]
+                    -fill [ui::colour text $w] -text [Fit [lindex $cats $i] $labelWidth ChartFont [dict get $s -elide]]
             }
             set x $left
             set total 0
@@ -255,10 +254,10 @@ proc charts::DrawBars {w s} {
             }
             if {$labelled} {
                 $w create text [expr {$x + $pad / 2}] $y -text [{*}$format $total] -anchor w \
-                    -font ChartFont -fill gray35 -state disabled
+                    -font ChartFont -fill $dim -state disabled
             }
         }
-        $w create line $left $y0 $left $bottom -fill gray60 -state disabled
+        $w create line $left $y0 $left $bottom -fill [ui::colour faint $w] -state disabled
     } else {
         set left [expr {$pad + $tickWidth + $pad / 2}]
         set right [expr {$width - $pad}]
@@ -278,7 +277,7 @@ proc charts::DrawBars {w s} {
             set y [expr {$bottom - $t * $scale}]
             $w create line $left $y $right $y -fill $grid -state disabled
             $w create text [expr {$left - $pad / 2}] $y -text [{*}$format $t] -anchor e \
-                -font ChartFont -fill gray35 -state disabled
+                -font ChartFont -fill $dim -state disabled
         }
         # The labels: as many as fit, evenly.
         set labelWidth 0
@@ -291,7 +290,7 @@ proc charts::DrawBars {w s} {
             set x [expr {$left + ($i + 0.5) * $slot}]
             set x [expr {min(max($x, $half + 2), $width - $half - 2)}]
             $w create text $x [expr {$bottom + 2}] \
-                -text $label -anchor n -font ChartFont -fill gray35 -state disabled
+                -text $label -anchor n -font ChartFont -fill $dim -state disabled
         }
         if {$line} {
             foreach list $values color $colors name $names {
@@ -326,7 +325,7 @@ proc charts::DrawBars {w s} {
                 }
             }
         }
-        $w create line $left $bottom $right $bottom -fill gray60 -state disabled
+        $w create line $left $bottom $right $bottom -fill [ui::colour faint $w] -state disabled
     }
 }
 
@@ -347,13 +346,14 @@ proc charts::Legend {w y names colors} {
         $w create rectangle $x $top [expr {$x + $box}] [expr {$top + $box}] -fill $color \
             -outline "" -state disabled
         $w create text [expr {$x + $box + $pad / 2}] [expr {$y + $ls / 2}] -text $name -anchor w \
-            -font ChartFont -state disabled
+            -font ChartFont -fill [ui::colour text $w] -state disabled
         set x [expr {$x + $wide}]
     }
     expr {$y + $ls + $pad / 2}
 }
 
 proc charts::DrawGrid {w s} {
+    set dim [ui::colour dim $w]
     set rows [dict get $s -rows]
     set cols [dict get $s -columns]
     set pad [font measure ChartFont 0]
@@ -377,14 +377,14 @@ proc charts::DrawGrid {w s} {
     set every [expr {max(1, int(ceil($ls / double($cell))))}]
     for {set i 0} {$i < [llength $rows]} {incr i $every} {
         $w create text [expr {$left - $pad / 2}] [expr {$top + ($i + 0.5) * $cell}] -anchor e \
-            -text [lindex $rows $i] -font ChartFont -fill gray35 -state disabled
+            -text [lindex $rows $i] -font ChartFont -fill $dim -state disabled
     }
     set end -1
     for {set j 0} {$j < [llength $cols]} {incr j} {
         set label [lindex $cols $j]
         set x [expr {$left + $j * $cell}]
         if {$label eq "" || $x < $end} continue
-        $w create text $x [expr {$top - 2}] -anchor sw -text $label -font ChartFont -fill gray35 \
+        $w create text $x [expr {$top - 2}] -anchor sw -text $label -font ChartFont -fill $dim \
             -state disabled
         set end [expr {$x + [font measure ChartFont $label] + $pad / 2}]
     }
@@ -392,7 +392,11 @@ proc charts::DrawGrid {w s} {
     foreach {r c v key tip} [dict get $s -cells] {
         set x [expr {$left + $c * $cell}]
         set y [expr {$top + $r * $cell}]
-        set fill [if {[dict exists $colormap $v]} {dict get $colormap $v} else {Shade $v $max}]
+        set fill [if {[dict exists $colormap $v]} {
+            ui::colour [dict get $colormap $v] $w
+        } else {
+            Shade $w $v $max
+        }]
         set id [$w create rectangle $x $y [expr {$x + $cell - $gap}] [expr {$y + $cell - $gap}] \
             -fill $fill -outline "" -tags [list cell cell$i]]
         Bind $w $id $i ""
@@ -404,34 +408,34 @@ proc charts::DrawGrid {w s} {
     set x $left
     if {[dict size $colormap]} {
         dict for {name colour} $colormap {
-            $w create rectangle $x $y [expr {$x + $box}] [expr {$y + $box}] -fill $colour \
+            $w create rectangle $x $y [expr {$x + $box}] [expr {$y + $box}] -fill [ui::colour $colour $w] \
                 -outline "" -state disabled
             $w create text [expr {$x + $box + $pad / 2}] [expr {$y + $box / 2}] -text $name \
-                -anchor w -font ChartFont -fill gray35 -state disabled
+                -anchor w -font ChartFont -fill $dim -state disabled
             set x [expr {$x + $box + $pad + [font measure ChartFont $name] + $pad}]
         }
         return
     }
-    $w create text $x [expr {$y + $box / 2}] -text Less -anchor w -font ChartFont -fill gray35 \
+    $w create text $x [expr {$y + $box / 2}] -text Less -anchor w -font ChartFont -fill $dim \
         -state disabled
     set x [expr {$x + [font measure ChartFont Less] + $pad / 2}]
     foreach f {0 0.25 0.5 0.75 1} {
         $w create rectangle $x $y [expr {$x + $box}] [expr {$y + $box}] -outline "" \
-            -fill [Shade [expr {$f * max($max, 1)}] [expr {max($max, 1)}]] -state disabled
+            -fill [Shade $w [expr {$f * max($max, 1)}] [expr {max($max, 1)}]] -state disabled
         set x [expr {$x + $box + 2}]
     }
     $w create text [expr {$x + $pad / 2}] [expr {$y + $box / 2}] -text More -anchor w \
-        -font ChartFont -fill gray35 -state disabled
+        -font ChartFont -fill $dim -state disabled
 }
 
 # A colour from light to dark blue for VALUE of MAX (more contrast among
-# the small values); grey for none.
-proc charts::Shade {value max} {
-    variable empty
-    if {$value <= 0 || $max <= 0} { return $empty }
+# the small values), on a dark background from dark to light; grey for none.
+proc charts::Shade {w value max} {
+    if {$value <= 0 || $max <= 0} { return [ui::colour empty $w] }
     set f [expr {sqrt(min(1.0, $value / double($max)))}]
     set rgb {}
-    foreach a {198 219 239} b {8 48 107} {
+    set ends [if {[ui::dark $w]} {list {30 60 100} {150 200 250}} else {list {198 219 239} {8 48 107}}]
+    foreach a [lindex $ends 0] b [lindex $ends 1] {
         lappend rgb [expr {round($a + ($b - $a) * $f)}]
     }
     format #%02x%02x%02x {*}$rgb
@@ -524,9 +528,8 @@ proc charts::Bind {w id i name} {
 proc charts::Enter {w n X Y} {
     variable items
     variable spec
-    variable hover
     lassign [lindex $items($w) $n] i name
-    if {[dict get $spec($w) -type] eq "bars"} { $w itemconfigure col$i -fill $hover }
+    if {[dict get $spec($w) -type] eq "bars"} { $w itemconfigure col$i -fill [ui::colour hover $w] }
     if {[dict get $spec($w) -command] ne ""} { $w configure -cursor hand2 }
     icons::tipLater $w [Tip $w $i $name] $X $Y
 }
@@ -732,8 +735,8 @@ proc charts::spark {values width height {color #0072b2}} {
 # ------------------------------------------------------------ diffstat
 
 proc charts::statTags {t} {
-    $t tag configure statadd -foreground #1a7f37
-    $t tag configure statdel -foreground #cf222e
+    ui::colours $t statadd -foreground plus
+    ui::colours $t statdel -foreground minus
     $t tag configure baradd -background #3fb950
     $t tag configure bardel -background #f47067
 }

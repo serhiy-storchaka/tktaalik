@@ -14,10 +14,12 @@
 #                                W, like a table cell); icons::tipHide
 #
 # The icons are PNG files (Tk 8.6 has no SVG) in icons/, in 16, 24 and 32
-# pixels, drawn by tools/make-icons.py.
+# pixels, drawn by tools/make-icons.py; those in dark lines also in light
+# ones (NAME-dark-SIZE.png), taken when the theme is dark.
 
 namespace eval icons {
-    variable images {}          ;# name -> image
+    variable images {}          ;# name-size -> image
+    variable copyButtons {}     ;# the copy buttons in a text
     variable tipAfter ""        ;# the pending tooltip
     # The PNG files: icons/NAME-SIZE.png, drawn by tools/make-icons.py.
     variable dir [file normalize [file join [file dirname [info script]] .. icons]]
@@ -36,14 +38,39 @@ proc icons::rowSize {} {
 
 proc icons::get {name {where button}} {
     variable images
-    variable dir
     set size [expr {$where eq "row" ? [rowSize] : [size]}]
     if {![dict exists $images $name-$size]} {
-        dict set images $name-$size [image create photo -format png \
-            -file [file join $dir $name-$size.png]]
+        dict set images $name-$size [image create photo -format png -file [File $name $size]]
     }
     dict get $images $name-$size
 }
+
+proc icons::File {name size} {
+    variable dir
+    set dark [file join $dir $name-dark-$size.png]
+    if {[ui::dark [ttk::style lookup . -background]] && [file exists $dark]} {
+        return $dark
+    }
+    file join $dir $name-$size.png
+}
+
+# The theme changed: the icons in the lines for it (the images are read
+# again, wherever they are shown), the copy buttons on their texts.
+proc icons::Recolour {} {
+    variable images
+    variable copyButtons
+    dict for {key image} $images {
+        regexp {^(.*)-(\d+)$} $key -> name size
+        set file [File $name $size]
+        if {[$image cget -file] ne $file} { $image configure -file $file }
+    }
+    set copyButtons [lmap w $copyButtons {
+        if {![winfo exists $w]} continue
+        $w configure -style [CopyStyle $w]
+        set w
+    }]
+}
+ui::whenColours icons::Recolour
 
 # The application's icon, for all windows: every size, the window manager
 # picks.
@@ -63,17 +90,21 @@ proc icons::button {w name tip command} {
 }
 
 proc icons::copyButton {w tip command} {
-    # In a text widget: on its background, not a grey square.
-    set style Toolbutton
-    set parent [string range $w 0 [string last . $w]-1]
-    if {[winfo class $parent] eq "Text"} {
-        set bg [$parent cget -background]
-        set style Copy[string map {# "" " " ""} $bg].Toolbutton
-        ttk::style configure $style -background $bg
-    }
-    ttk::button $w -image [get copy row] -style $style -takefocus 0 -command $command
+    variable copyButtons
+    ttk::button $w -image [get copy row] -style [CopyStyle $w] -takefocus 0 -command $command
+    if {[$w cget -style] ne "Toolbutton"} { lappend copyButtons $w }
     tooltip $w $tip
     return $w
+}
+
+# In a text widget: on its background, not a grey square.
+proc icons::CopyStyle {w} {
+    set parent [string range $w 0 [string last . $w]-1]
+    if {[winfo class $parent] ne "Text"} { return Toolbutton }
+    set bg [$parent cget -background]
+    set style Copy[string map {# "" " " ""} $bg].Toolbutton
+    ttk::style configure $style -background $bg
+    return $style
 }
 
 # ---------------------------------------------------------------- tooltips
