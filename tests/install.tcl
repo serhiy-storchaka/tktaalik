@@ -20,7 +20,7 @@ foreach {dir glob} {lib *.tcl icons *.png docs *.md} {
     check "$dir: $n files" {$n == $want}
 }
 set f [open $p/bin/tktaalik]; set cmd [read $f]; close $f
-check "the command runs it with that wish" {[file executable $p/bin/tktaalik] && [string first "exec \"$wish\" \"$app/tktaalik\" \"\$@\"" $cmd] >= 0}
+check "the command runs it with that wish" {[file executable $p/bin/tktaalik] && [string first "exec \"$wish\" \"$app/tktaalik\" -- \"\$@\"" $cmd] >= 0}
 set f [open $p/share/applications/tktaalik.desktop]; set desktop [read $f]; close $f
 check "the menu launcher" {[string first "Exec=\"$p/bin/tktaalik\" %f" $desktop] >= 0}
 check "the icon, every size" {[llength [glob -nocomplain $p/share/icons/hicolor/*/apps/tktaalik.png]] == 7}

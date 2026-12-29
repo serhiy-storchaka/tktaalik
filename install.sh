@@ -64,9 +64,9 @@ else
     cp "$src"/docs/*.md "$root/share/tktaalik/docs/"
     chmod 755 "$root/share/tktaalik/tktaalik"
     # The command: a script, not a link (the application finds lib/ next to
-    # itself).
+    # itself).  After "--" Tk takes none of the arguments (-name, -display...).
     rm -f "$root/bin/tktaalik"
-    printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "$wish" "$app/tktaalik" > "$root/bin/tktaalik"
+    printf '#!/bin/sh\nexec "%s" "%s" -- "$@"\n' "$wish" "$app/tktaalik" > "$root/bin/tktaalik"
     chmod 755 "$root/bin/tktaalik"
     # The application menu: the launcher and the icon.
     for n in $sizes; do

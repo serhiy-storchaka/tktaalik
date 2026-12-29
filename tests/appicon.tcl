@@ -4,8 +4,8 @@
 source [file join [file dirname [info script]] common.tcl]
 if {[tk windowingsystem] eq "wayland"} {
     # Under the headless sway of wl-run.sh, asked for its windows.  The
-    # application started as it is (sourced by this test, it would be
-    # named after it), its settings here.
+    # application started as it is, not sourced: it names itself only when
+    # it runs as the application.  Its settings here.
     set socks [glob -nocomplain -directory $env(XDG_RUNTIME_DIR) sway-ipc.*.sock]
     if {[auto_execok swaymsg] eq "" || [llength $socks] != 1} {
         puts "== $T(name): skipped (needs swaymsg and the sway of wl-run.sh)"

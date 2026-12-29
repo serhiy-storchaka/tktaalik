@@ -825,5 +825,9 @@ proc tktaalik::main {tab argv} {
 }
 
 if {![info exists ::tktaalik_test]} {
+    # The name the desktop knows the windows by, before they are shown:
+    # the class Tktaalik (X11) and the app_id tktaalik (Wayland) of
+    # tktaalik.desktop.  Since Tk 9.2 a script that sets no name is "tk".
+    tk appname tktaalik
     tktaalik::main "" $argv
 }
