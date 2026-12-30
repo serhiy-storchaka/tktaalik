@@ -112,6 +112,13 @@ check "wiki: \[string repeat\] stays text: [string trim $html]" {[string match {
 show 077d49828b995ed700f9210c1c1789a90cff4d37
 set i [$d search -exact {[string } 1.0]
 check "ticket 077d49828b: \[string ...\] shown with brackets, no link" {$i ne "" && ![llength [lsearch -all [$d tag names $i] ht-href-*]]}
+# A list numbered from 4 in the wiki: Fossil gives each item its value.
+set html [tktsearch::renderHtml text/x-fossil-wiki "x\n  4.  c\n  5.  d\n"]
+text .ol; htmltext::insert .ol $html
+check "wiki: a list from 4 numbered 4, 5: [string trim $html]" {[regexp {4\.\tc\s+5\.\td} [.ol get 1.0 end]]}
+.ol delete 1.0 end; htmltext::insert .ol {<ol start="3"><li>c</li><li>d</li></ol>}
+check "<ol start=3>: 3, 4" {[regexp {3\.\tc\s+4\.\td} [.ol get 1.0 end]]}
+destroy .ol
 show $md
 show $wk
 done

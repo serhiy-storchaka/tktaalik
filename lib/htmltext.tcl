@@ -463,7 +463,14 @@ proc htmltext::element {stVar close name rest} {
                 if {![llength $lists]} { gap st }
             } else {
                 if {![llength $lists]} { gap st } else { block st }
-                dict lappend st lists [list $name 0]
+                # <ol start=N>: the number before the first item.
+                set attrs [attributes $rest]
+                set n 0
+                if {$name eq "ol" && [dict exists $attrs start]
+                        && [string is integer -strict [dict get $attrs start]]} {
+                    set n [expr {[dict get $attrs start] - 1}]
+                }
+                dict lappend st lists [list $name $n]
             }
         }
         li - dt - dd {
@@ -472,7 +479,15 @@ proc htmltext::element {stVar close name rest} {
             set lists [dict get $st lists]
             if {![llength $lists]} { set lists {{ul 0}} }
             lassign [lindex $lists end] type n
-            lset lists end [list $type [incr n]]
+            incr n
+            # <li value=N>, as Fossil's wiki writes every item of a list
+            # numbered in the text: that number, and the next ones from it.
+            set attrs [attributes $rest]
+            if {[dict exists $attrs value]
+                    && [string is integer -strict [dict get $attrs value]]} {
+                set n [dict get $attrs value]
+            }
+            lset lists end [list $type $n]
             dict set st lists $lists
             switch -- $name {
                 dt { dict set st hang 0; dict set st bold 1; return }
