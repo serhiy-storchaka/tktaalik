@@ -38,6 +38,7 @@ namespace eval tkforum {
     variable webPassword ""   ;# in the window
     variable passwords        ;# server URL -> password (this session only)
     variable pushers          ;# server URL,user -> whether the user may push
+    variable asking 0         ;# the server being asked (by askPush)
     variable config {}
     variable configFile [config::path forum]
 }
@@ -578,18 +579,35 @@ proc tkforum::checkPush {} {
     set f .forum.compose.f
     if {![winfo exists $f]} return
     set user [string trim [poster]]
-    if {$remote ne "" && $user ne "" && $webPassword ne "" && [mayPush] eq ""} {
-        set project [lindex [fossil::sql $repo "SELECT value FROM config WHERE name='project-code'"] 0 0]
-        variable passwords
-        ui::busy {
-            # (Logged in: the password kept for the session.)
-            if {![catch { set pushers($remote,$user) [web::canPush $remote $user $webPassword $project \
-                [fossil::proxy -R $::tkforum::repo]] }]} {
-                set passwords($remote) $webPassword
-            }
-        }
+    variable asking
+    if {$remote ne "" && $user ne "" && $webPassword ne "" && [mayPush] eq "" && !$asking} {
+        catch {askPush $user}
     }
     showButtons
+}
+
+# Ask the server if USER may push, with the password given (then kept for
+# the session).  Not again while it is asked: the events handled while
+# waiting include the focus leaving the password field, which would ask
+# again, inside the first (on Windows over and over, for a minute).
+proc tkforum::askPush {user} {
+    variable repo
+    variable remote
+    variable pushers
+    variable passwords
+    variable webPassword
+    variable asking
+    set project [lindex [fossil::sql $repo "SELECT value FROM config WHERE name='project-code'"] 0 0]
+    set asking 1
+    try {
+        ui::busy {
+            set pushers($remote,$user) [web::canPush $remote $user $webPassword $project \
+                [fossil::proxy -R $repo]]
+        }
+        set passwords($remote) $webPassword
+    } finally {
+        set asking 0
+    }
 }
 
 # Via web with a server; via repository without one, or for those who
@@ -652,11 +670,7 @@ proc tkforum::post {mode hash {how web}} {
     if {$how eq "repo" && $remote ne ""} {
         if {[mayPush] eq ""} {
             try {
-                ui::busy {
-                    set pushers($remote,$user) [web::canPush $remote $user $webPassword $project \
-                        [fossil::proxy -R $::tkforum::repo]]
-                }
-                set passwords($remote) $webPassword
+                askPush $user
             } trap {WEB LOGIN} msg {
                 ui::errorBox -parent $w -title Forum "Not logged in." $msg
                 focus $f.login.password
