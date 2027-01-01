@@ -67,12 +67,31 @@ if [ "${1:-}" = --one ]; then
     # (The tests are UTF-8: Tcl 8.6 on Windows would read them as cp1252.
     # The D-Bus session inside the display: what it starts must not get the
     # user's.)
+    # (The output into a file, not read from a pipe: a process the test
+    # leaves running would hold the pipe open, and the run would wait.)
     if [ -n "${TKTAALIK_WAYLAND:-}" ]; then
-        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} sh wl-run.sh "$w" -encoding utf-8 "$t.tcl" 2>&1)
+        FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} sh wl-run.sh "$w" -encoding utf-8 "$t.tcl" > "$log.full" 2>&1
     else
-        out=$(FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} env -u WAYLAND_DISPLAY -u SWAYSOCK xvfb-run -a -n "$display" $dbus "$w" -encoding utf-8 "$t.tcl" 2>&1)
+        FOSSIL_HOME=$home timeout ${TKTAALIK_TIMEOUT:-120} env -u WAYLAND_DISPLAY -u SWAYSOCK xvfb-run -a -n "$display" $dbus "$w" -encoding utf-8 "$t.tcl" > "$log.full" 2>&1
     fi
     rc=$?
+    out=$(cat "$log.full")
+    # A test that failed, crashed or was stopped can leave processes
+    # running (a fossil server or fossil ui of its own): those with its
+    # directories in their command line are stopped.
+    if [ $rc -ne 0 ]; then
+        if command -v cygpath >/dev/null 2>&1; then
+            # (Windows, in Git's shell: the command lines with / or \.)
+            d=$(cygpath -m "$TKTAALIK_TMP")
+            powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object {
+                \$_.CommandLine -and (\$_.CommandLine.Replace('\\', '/') -like '*$d/$t/*' -or
+                \$_.CommandLine.Replace('\\', '/') -like '*$d/scratch-$t/*') } |
+                ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }" >/dev/null 2>&1
+        else
+            pkill -f -- "$TKTAALIK_TMP/$t/" 2>/dev/null
+            pkill -f -- "$TKTAALIK_TMP/scratch-$t/" 2>/dev/null
+        fi
+    fi
     echo $(( $(date +%s) - start )) > "$log.time"
     {
         echo "$out" | grep -E '^(FAIL|==)' | awk -v p="$n" '{print p, $0}'
@@ -81,6 +100,8 @@ if [ "${1:-}" = --one ]; then
         fi
     } > "$log.out"
     echo $rc > "$log.rc"
+    # (The whole output kept for a test that failed.)
+    [ $rc -eq 0 ] && rm -f "$log.full"
     # (A scratch copy is big: kept only to look at a failure.)
     [ $rc -eq 0 ] && [ -n "$scratch" ] && rm -rf "$scratch"
     exit 0

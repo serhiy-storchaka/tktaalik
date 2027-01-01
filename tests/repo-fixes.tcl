@@ -141,7 +141,9 @@ set f [open $D/exists.cfg]; set content [read $f]; close $f
 check "export: not replaced when said no" {[string trim $content] eq "old"}
 
 # Stop: a long command stopped.
-repoops::runShown "Long" [list sh -c "sleep 30"] {::apply {{code out} { set ::longCode $code }}}
+# (One process: a shell stopped as it starts its child would leave the
+# child running, with the output open.)
+repoops::runShown "Long" [list sleep 30] {::apply {{code out} { set ::longCode $code }}}
 after 300 {set ::tick 1}; vwait ::tick
 repoops::stopRunning
 waitRun
@@ -192,7 +194,7 @@ check "reset: exported first" {[file exists $D/skin.cfg]}
 check "reset: the skin's css gone" {![llength [fossil::sql $D/t2.fossil "SELECT 1 FROM config WHERE name='css' AND value='/* mine */'"]]}
 
 # Quit: everything stopped (no exit here).
-repoops::runShown "Long" [list sh -c "sleep 30"] {::apply {{code out} {}}}
+repoops::runShown "Long" [list sleep 30] {::apply {{code out} {}}}
 set lp [pid $::repoops::running]
 repoops::stopAll
 waitRun
