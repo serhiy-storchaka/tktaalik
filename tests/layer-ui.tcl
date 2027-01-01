@@ -275,7 +275,9 @@ ui::size .sized 50 10; update
 check "ui::size, larger fonts: [wm geometry .sized]" {[string match "[expr {50 * [font measure TkDefaultFont 0]}]x*" [wm geometry .sized]] && [font measure TkDefaultFont 0] > $char}
 font configure TkDefaultFont -size $size
 ui::size .sized 10000 10000; update
-check "ui::size, at most 90% of the screen: [wm geometry .sized]" {[string match "[expr {[winfo screenwidth .] * 9 / 10}]x[expr {[winfo screenheight .] * 9 / 10}]*" [wm geometry .sized]]}
+# (Windows may make it smaller, to keep it in the work area.)
+scan [wm geometry .sized] %dx%d sw sh
+check "ui::size, at most 90% of the screen: [wm geometry .sized]" {$sw <= [winfo screenwidth .] * 9 / 10 && $sh <= [winfo screenheight .] * 9 / 10 && $sw >= [winfo screenwidth .] * 8 / 10 && $sh >= [winfo screenheight .] * 8 / 10}
 destroy .sized
 # ui::splitByWeights: a pane left with room for two lines gets its share
 # again when the window is resized; one with room for five keeps it.

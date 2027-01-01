@@ -107,7 +107,9 @@ proc counts {} {
     }
     return $n
 }
-set appearance [expr {![catch {tk appearance}]}]
+# (On Windows Tk 9.2 makes only the title bar dark: the colours stay the
+# system's.)
+set appearance [expr {![catch {tk appearance}] && [tk windowingsystem] ne "win32"}]
 proc toDark {} {
     if {$::appearance} {
         wm attributes . -appearance dark

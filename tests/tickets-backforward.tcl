@@ -19,7 +19,8 @@ proc press {w b} {
         exec $::T(xbutton) $b
         after 300
     } else {
-        if {[package vsatisfies [package provide Tk] 9] && $b >= 8} { incr b -4 }
+        # (Tk 8.6 numbers them 4 and 5 too, but on X11.)
+        if {([package vsatisfies [package provide Tk] 9] || [tk windowingsystem] ne "x11") && $b >= 8} { incr b -4 }
         event generate $w <ButtonPress> -button $b -x 20 -y 20
         event generate $w <ButtonRelease> -button $b -x 20 -y 20
     }

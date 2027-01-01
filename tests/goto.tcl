@@ -88,9 +88,14 @@ if {$post ne ""} {
 set tip [lindex [sql1 "SELECT b.uuid FROM event e JOIN blob b ON b.rid=e.objid WHERE e.type='ci' ORDER BY e.mtime DESC LIMIT 1"] 0]
 go tip
 check "tip: [list $tktimeline::query]" {$tktaalik::active eq "timeline" && $tktimeline::query eq "hash:[string range $tip 0 15]"}
-go 2026-09-01
-set dated [lindex [sql1 "SELECT b.uuid FROM event e JOIN blob b ON b.rid=e.objid WHERE e.type='ci' AND e.mtime<=julianday('2026-09-01 23:59:59') ORDER BY e.mtime DESC LIMIT 1"] 0]
-check "a date: the check-in of that day ([string range $dated 0 9])" {$tktimeline::query eq "hash:[string range $dated 0 15]"}
+# A date is the last event by the end of that day, of any kind: a day
+# whose last event is a check-in (make-repos.tcl changes a ticket on the
+# day of the month it runs).
+lassign [sql1 "SELECT b.uuid, date(e.mtime) FROM event e JOIN blob b ON b.rid=e.objid\
+    WHERE e.type='ci' AND NOT EXISTS (SELECT 1 FROM event x WHERE x.mtime>e.mtime\
+    AND x.mtime<=julianday(date(e.mtime)||' 23:59:59')) ORDER BY e.mtime DESC LIMIT 1"] dated day
+go $day
+check "a date: the check-in of that day ($day, [string range $dated 0 9])" {$tktimeline::query eq "hash:[string range $dated 0 15]"}
 tktaalik::show tickets
 goto::window; update
 set goto::text root:core-8-6-branch
