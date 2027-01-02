@@ -139,6 +139,9 @@ proc icons::tipShow {w text {X ""} {Y ""} {image ""}} {
     pack $t.l -padx 1 -pady 1
     # Below the widget, or the pointer; on the screen.
     update idletasks
+    # (Hidden meanwhile: the events handled include the pointer leaving the
+    # widget, for the new window under it on Windows.)
+    if {![winfo exists $t] || ![winfo exists $w]} return
     if {$X eq ""} {
         set X [winfo rootx $w]
         set y [expr {[winfo rooty $w] + [winfo height $w] + 2}]
